@@ -407,6 +407,239 @@ export const GRAMMAR: GrammarLesson[] = [
       { type: 'note', text: 'already, yet, ever, never, just ile sık kullanılır. Belirli bir geçmiş zaman (yesterday) verilirse Past Simple kullanılır.' },
     ],
   },
+
+  // ---------------- B1 ----------------
+  {
+    id: 'b1-pp-vs-past', level: 'B1', order: 26,
+    title: 'Present Perfect vs Past Simple',
+    summary: 'Hangi geçmiş zaman, ne zaman?',
+    blocks: [
+      { type: 'structure', text: 'Past Simple: bitmiş, belirli zaman · Present Perfect: şimdiye bağlı, belirsiz zaman' },
+      { type: 'examples', items: [
+        { en: 'I visited Paris in 2019.', tr: 'Paris\'i 2019\'da ziyaret ettim. (belirli)' },
+        { en: 'I have visited Paris. (bir ara)', tr: 'Paris\'i ziyaret ettim. (deneyim)' },
+        { en: 'She has lost her keys. (hâlâ yok)', tr: 'Anahtarlarını kaybetti.' },
+      ] },
+      { type: 'note', text: 'yesterday, last week, in 2019, ago → Past Simple. just, already, yet, ever, since, for → Present Perfect.' },
+    ],
+  },
+  {
+    id: 'b1-pp-continuous', level: 'B1', order: 27,
+    title: 'Present Perfect Continuous',
+    summary: 'Geçmişte başlayıp hâlâ süren eylemler.',
+    blocks: [
+      { type: 'structure', text: 'have / has + been + fiil-ing' },
+      { type: 'examples', items: [
+        { en: 'I have been studying for two hours.', tr: 'İki saattir çalışıyorum.' },
+        { en: 'It has been raining all day.', tr: 'Bütün gün yağmur yağıyor.' },
+        { en: 'How long have you been waiting?', tr: 'Ne zamandır bekliyorsun?' },
+      ] },
+      { type: 'note', text: 'Süreye vurgu yapar (how long, for, since). Sonucun kendisine vurgu için Present Perfect (have done) kullanılır.' },
+    ],
+  },
+  {
+    id: 'b1-past-perfect', level: 'B1', order: 28,
+    title: 'Past Perfect',
+    summary: 'Geçmişten daha önce olan (miş).',
+    blocks: [
+      { type: 'structure', text: 'had + fiilin 3. hali (V3)' },
+      { type: 'examples', items: [
+        { en: 'The train had left when I arrived.', tr: 'Ben vardığımda tren gitmişti.' },
+        { en: 'She had never seen snow before.', tr: 'Daha önce hiç kar görmemişti.' },
+      ] },
+      { type: 'note', text: 'İki geçmiş olaydan ÖNCE olanı anlatır: önce olan = Past Perfect (had done), sonra olan = Past Simple.' },
+    ],
+  },
+  {
+    id: 'b1-first-conditional', level: 'B1', order: 29,
+    title: 'First Conditional (gerçek koşul)',
+    summary: 'Gerçekleşmesi olası durumlar.',
+    blocks: [
+      { type: 'structure', text: 'If + present simple, will + yalın fiil' },
+      { type: 'examples', items: [
+        { en: 'If it rains, I will stay home.', tr: 'Yağmur yağarsa evde kalırım.' },
+        { en: 'If you study, you will pass.', tr: 'Çalışırsan geçersin.' },
+      ] },
+      { type: 'note', text: 'If\'li kısımda "will" kullanılmaz: If it will rain ❌ → If it rains ✅.' },
+    ],
+  },
+  {
+    id: 'b1-second-conditional', level: 'B1', order: 30,
+    title: 'Second Conditional (hayali koşul)',
+    summary: 'Gerçek olmayan / hayali durumlar.',
+    blocks: [
+      { type: 'structure', text: 'If + past simple, would + yalın fiil' },
+      { type: 'examples', items: [
+        { en: 'If I had money, I would travel.', tr: 'Param olsa seyahat ederdim.' },
+        { en: 'If I were you, I would apologize.', tr: 'Senin yerinde olsam özür dilerdim.' },
+      ] },
+      { type: 'note', text: 'Hayali cümlelerde tüm özneler için "were" tercih edilir: If I were rich… (If I was yerine).' },
+    ],
+  },
+  {
+    id: 'b1-modals-obligation', level: 'B1', order: 31,
+    title: 'should / must / have to',
+    summary: 'Tavsiye, zorunluluk ve gereklilik.',
+    blocks: [
+      { type: 'structure', text: 'should = tavsiye · must = güçlü zorunluluk/kural · have to = dıştan gelen gereklilik' },
+      { type: 'examples', items: [
+        { en: 'You should rest.', tr: 'Dinlenmelisin. (tavsiye)' },
+        { en: 'You must stop at a red light.', tr: 'Kırmızıda durmalısın. (kural)' },
+        { en: 'I have to work tomorrow.', tr: 'Yarın çalışmak zorundayım.' },
+      ] },
+      { type: 'note', text: '"mustn\'t" = yasak (yapma!), "don\'t have to" = gerek yok (serbest). Karıştırma!' },
+    ],
+  },
+  {
+    id: 'b1-used-to', level: 'B1', order: 32,
+    title: 'used to (eskiden)',
+    summary: 'Geçmişteki alışkanlıklar, artık yok.',
+    blocks: [
+      { type: 'structure', text: 'used to + yalın fiil · olumsuz/soru: didn\'t use to / did … use to' },
+      { type: 'examples', items: [
+        { en: 'I used to play the guitar.', tr: 'Eskiden gitar çalardım.' },
+        { en: 'She used to live in Izmir.', tr: 'Eskiden İzmir\'de yaşardı.' },
+        { en: "I didn't use to like coffee.", tr: 'Eskiden kahve sevmezdim.' },
+      ] },
+    ],
+  },
+  {
+    id: 'b1-passive-intro', level: 'B1', order: 33,
+    title: 'Passive Voice (edilgen) – giriş',
+    summary: 'Eylemi yapan değil, etkilenen önemliyse.',
+    blocks: [
+      { type: 'structure', text: 'be (am/is/are/was/were) + fiilin 3. hali (V3)' },
+      { type: 'examples', items: [
+        { en: 'English is spoken here.', tr: 'Burada İngilizce konuşulur.' },
+        { en: 'The house was built in 1990.', tr: 'Ev 1990\'da inşa edildi.' },
+        { en: 'The letter has been sent.', tr: 'Mektup gönderildi.' },
+      ] },
+      { type: 'note', text: 'Yapanı belirtmek istersen "by" kullan: The cake was made by Tom.' },
+    ],
+  },
+  {
+    id: 'b1-relative', level: 'B1', order: 34,
+    title: 'Relative clauses (who / which / that)',
+    summary: 'İsmi açıklayan yan cümleler.',
+    blocks: [
+      { type: 'structure', text: 'who = insan · which = nesne · that = ikisi de · where = yer · whose = iyelik' },
+      { type: 'examples', items: [
+        { en: 'The man who called is my boss.', tr: 'Arayan adam benim patronum.' },
+        { en: 'The book which I read was great.', tr: 'Okuduğum kitap harikaydı.' },
+        { en: 'This is the house where I grew up.', tr: 'Burası büyüdüğüm ev.' },
+      ] },
+    ],
+  },
+  {
+    id: 'b1-gerund-infinitive', level: 'B1', order: 35,
+    title: 'Gerunds & Infinitives (-ing / to)',
+    summary: 'Bir fiilden sonra -ing mi, to mu?',
+    blocks: [
+      { type: 'structure', text: 'enjoy/like/finish + -ing · want/decide/hope + to + fiil' },
+      { type: 'examples', items: [
+        { en: 'I enjoy reading.', tr: 'Okumaktan hoşlanırım.' },
+        { en: 'I want to learn English.', tr: 'İngilizce öğrenmek istiyorum.' },
+        { en: 'She decided to leave.', tr: 'Gitmeye karar verdi.' },
+      ] },
+      { type: 'note', text: 'Edatlardan sonra her zaman -ing gelir: good at swimming, interested in learning.' },
+    ],
+  },
+
+  // ---------------- B2 ----------------
+  {
+    id: 'b2-third-conditional', level: 'B2', order: 36,
+    title: 'Third Conditional + karışık koşullar',
+    summary: 'Geçmişte olmayan, pişmanlık/varsayım.',
+    blocks: [
+      { type: 'structure', text: 'If + had + V3, would have + V3' },
+      { type: 'examples', items: [
+        { en: 'If I had studied, I would have passed.', tr: 'Çalışsaydım geçerdim. (ama çalışmadım)' },
+        { en: "If you had told me, I would have helped.", tr: 'Söyleseydin yardım ederdim.' },
+      ] },
+      { type: 'note', text: 'Karışık koşul: geçmiş sebep → bugünkü sonuç. If I had saved money, I would be rich now.' },
+    ],
+  },
+  {
+    id: 'b2-passive-all', level: 'B2', order: 37,
+    title: 'Passive – tüm zamanlar',
+    summary: 'Edilgen yapıyı her zamanda kurmak.',
+    blocks: [
+      { type: 'structure', text: 'Uygun "be" biçimi + V3 (zaman "be" ile ayarlanır)' },
+      { type: 'examples', items: [
+        { en: 'The report is being written. (şimdi)', tr: 'Rapor yazılıyor.' },
+        { en: 'The bridge will be opened. (gelecek)', tr: 'Köprü açılacak.' },
+        { en: 'It should be done today.', tr: 'Bugün yapılmalı.' },
+      ] },
+      { type: 'note', text: 'Modal + edilgen: modal + be + V3 (can be seen, must be finished).' },
+    ],
+  },
+  {
+    id: 'b2-reported-speech', level: 'B2', order: 38,
+    title: 'Reported Speech (dolaylı anlatım)',
+    summary: 'Birinin söylediğini aktarmak.',
+    blocks: [
+      { type: 'structure', text: 'Zaman bir adım geriye kayar: present → past, will → would, can → could' },
+      { type: 'examples', items: [
+        { en: '"I am tired" → He said he was tired.', tr: 'Yorgun olduğunu söyledi.' },
+        { en: '"I will call" → She said she would call.', tr: 'Arayacağını söyledi.' },
+        { en: 'He asked where I lived.', tr: 'Nerede yaşadığımı sordu.' },
+      ] },
+      { type: 'note', text: 'Sorularda soru kelimesi (where/what) ya da if/whether kullanılır ve cümle düz sıraya döner.' },
+    ],
+  },
+  {
+    id: 'b2-deduction', level: 'B2', order: 39,
+    title: 'Modals of deduction (must / might / can\'t be)',
+    summary: 'Kanıta dayalı tahmin yürütmek.',
+    blocks: [
+      { type: 'structure', text: 'must be = kesin öyle · might/could be = olabilir · can\'t be = imkânsız' },
+      { type: 'examples', items: [
+        { en: 'She must be tired.', tr: 'Kesin yorgundur.' },
+        { en: 'He might be at home.', tr: 'Evde olabilir.' },
+        { en: "That can't be true.", tr: 'Bu doğru olamaz.' },
+      ] },
+      { type: 'note', text: 'Geçmiş için: must have been, might have gone, can\'t have seen (modal + have + V3).' },
+    ],
+  },
+  {
+    id: 'b2-wish', level: 'B2', order: 40,
+    title: 'wish / if only',
+    summary: 'Keşke: pişmanlık ve dilekler.',
+    blocks: [
+      { type: 'structure', text: 'Şimdi için: wish + past · Geçmiş için: wish + had + V3' },
+      { type: 'examples', items: [
+        { en: 'I wish I were taller.', tr: 'Keşke daha uzun olsam.' },
+        { en: 'I wish I had studied more.', tr: 'Keşke daha çok çalışsaydım.' },
+        { en: 'I wish you would listen.', tr: 'Keşke dinlesen. (sitem)' },
+      ] },
+    ],
+  },
+  {
+    id: 'b2-future-perfect', level: 'B2', order: 41,
+    title: 'Future Continuous & Future Perfect',
+    summary: 'Gelecekte süren / tamamlanmış eylemler.',
+    blocks: [
+      { type: 'structure', text: 'will be + -ing (sürecek) · will have + V3 (tamamlanmış olacak)' },
+      { type: 'examples', items: [
+        { en: 'This time tomorrow I will be flying.', tr: 'Yarın bu saatte uçuyor olacağım.' },
+        { en: 'By 2030 I will have finished school.', tr: '2030\'a kadar okulu bitirmiş olacağım.' },
+      ] },
+    ],
+  },
+  {
+    id: 'b2-linking', level: 'B2', order: 42,
+    title: 'Linking: although / however / despite',
+    summary: 'Zıtlık bağlaçlarıyla akıcı cümleler.',
+    blocks: [
+      { type: 'structure', text: 'although + cümle · despite / in spite of + isim/-ing · however (nokta/;\'den sonra)' },
+      { type: 'examples', items: [
+        { en: 'Although it was cold, we went out.', tr: 'Soğuk olmasına rağmen çıktık.' },
+        { en: 'Despite the rain, we walked.', tr: 'Yağmura rağmen yürüdük.' },
+        { en: 'It was hard. However, I finished.', tr: 'Zordu. Yine de bitirdim.' },
+      ] },
+      { type: 'note', text: 'although + özne+fiil; despite/in spite of + isim ya da -ing. Despite it was cold ❌ → Although it was cold ✅.' },
+    ],
+  },
 ];
 
 export const GRAMMAR_LEVELS: Level[] = ['A1', 'A2', 'B1', 'B2'];
