@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { GoalRing } from '@/components/GoalRing';
 import { Button, Card, GradientCard, ProgressBar, Screen, Title } from '@/components/ui';
 import { LEVELS } from '@/data/words';
+import { GRAMMAR, GRAMMAR_LEVELS, grammarByLevel } from '@/data/grammar';
 import { isDue, isLearned } from '@/lib/srs';
 import { bestStreak, lastNDays } from '@/lib/streak';
 import { BADGES } from '@/lib/badges';
@@ -14,7 +15,7 @@ import { LEVEL_COLORS } from '@/theme';
 
 export default function ProgressScreen() {
   const app = useApp();
-  const { cards, colors, activity, frozen, streak, todayCount, dailyGoal, freezes, placement, allWords: WORDS } = app;
+  const { cards, colors, activity, frozen, streak, todayCount, dailyGoal, freezes, placement, allWords: WORDS, grammarRead } = app;
   const learned = WORDS.filter((w) => isLearned(cards[w.id])).length;
   const due = Object.values(cards).filter((c) => isDue(c)).length;
   const best = bestStreak(app);
@@ -64,6 +65,38 @@ export default function ProgressScreen() {
         </View>
         <Ionicons name="bar-chart" size={22} color={colors.primary} />
         <Ionicons name="chevron-forward" size={20} color={colors.sub} style={{ alignSelf: 'center' }} />
+      </Card>
+
+      {/* Konu Anlatımı ilerlemesi */}
+      <Card onPress={() => router.push('/grammar')} style={{ marginTop: 12 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: colors.text, fontWeight: '800', fontSize: 16 }}>Konu Anlatımı</Text>
+            <Text style={{ color: colors.sub, fontSize: 13, marginTop: 2 }}>
+              {grammarRead.length}/{GRAMMAR.length} konu · %{Math.round((grammarRead.length / GRAMMAR.length) * 100)}
+            </Text>
+          </View>
+          <Text style={{ color: colors.primary, fontWeight: '900', fontSize: 24 }}>
+            %{Math.round((grammarRead.length / GRAMMAR.length) * 100)}
+          </Text>
+        </View>
+        <View style={{ gap: 12 }}>
+          {GRAMMAR_LEVELS.map((l) => {
+            const lessons = grammarByLevel(l);
+            if (!lessons.length) return null;
+            const done = lessons.filter((x) => grammarRead.includes(x.id)).length;
+            const pct = Math.round((done / lessons.length) * 100);
+            return (
+              <View key={l}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
+                  <Text style={{ fontWeight: '800', color: colors.text }}>{l}</Text>
+                  <Text style={{ color: colors.sub, fontWeight: '600', fontSize: 13 }}>{done}/{lessons.length} · %{pct}</Text>
+                </View>
+                <ProgressBar value={lessons.length ? done / lessons.length : 0} color={LEVEL_COLORS[l]} height={10} />
+              </View>
+            );
+          })}
+        </View>
       </Card>
 
       {/* M3: Rozetler */}

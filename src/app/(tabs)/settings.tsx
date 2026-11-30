@@ -4,6 +4,7 @@ import { Platform, Switch, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, Chip, Muted, Screen, Title } from '@/components/ui';
 import { disableDailyReminder, enableDailyReminder } from '@/lib/notify';
+import { isIOS, isStandalone, isWeb, useInstall } from '@/lib/pwa';
 import { ThemePref, useApp } from '@/store/AppStore';
 
 const HOURS = [9, 12, 18, 20, 21];
@@ -41,6 +42,7 @@ export default function SettingsScreen() {
   return (
     <Screen>
       <Title>Ayarlar</Title>
+      <InstallCard colors={colors} />
       <Card style={{ marginBottom: 12 }}>
         <Text style={{ fontSize: 17, fontWeight: '800', color: colors.text }}>Adın</Text>
         <Muted style={{ marginTop: 2, marginBottom: 12 }}>Ana sayfada seni adınla karşılayalım.</Muted>
@@ -114,5 +116,43 @@ export default function SettingsScreen() {
       </Card>
       <Muted style={{ textAlign: 'center', marginTop: 24 }}>LumoraEng · Oxford 3000</Muted>
     </Screen>
+  );
+}
+
+function InstallCard({ colors }: { colors: any }) {
+  const { available, promptInstall } = useInstall();
+  const [msg, setMsg] = useState('');
+
+  if (!isWeb() || isStandalone()) return null; // uygulama içinde / zaten eklenmişse gösterme
+
+  const onPress = async () => {
+    if (available) {
+      const r = await promptInstall();
+      setMsg(r === 'accepted' ? 'Eklendi! Ana ekranından açabilirsin. 🎉' : r === 'dismissed' ? 'İptal edildi.' : '');
+    }
+  };
+
+  const ios = isIOS();
+  return (
+    <Card style={{ marginBottom: 12 }}>
+      <Text style={{ fontSize: 17, fontWeight: '800', color: colors.text }}>Uygulama olarak ekle</Text>
+      <Muted style={{ marginTop: 2, marginBottom: 12 }}>
+        Ana ekranına ekle, tam ekran mobil uygulama gibi açılsın.
+      </Muted>
+      {available ? (
+        <Button label="📲 Uygulama olarak ekle" variant="primary" onPress={onPress} />
+      ) : ios ? (
+        <Muted style={{ lineHeight: 21 }}>
+          Safari'de alttaki <Text style={{ fontWeight: '700', color: colors.text }}>Paylaş</Text> butonuna bas →{' '}
+          <Text style={{ fontWeight: '700', color: colors.text }}>Ana Ekrana Ekle</Text>.
+        </Muted>
+      ) : (
+        <Muted style={{ lineHeight: 21 }}>
+          Tarayıcı menüsünü aç (⋮) →{' '}
+          <Text style={{ fontWeight: '700', color: colors.text }}>Ana ekrana ekle / Uygulamayı yükle</Text>.
+        </Muted>
+      )}
+      {msg ? <Muted style={{ marginTop: 10, color: colors.good }}>{msg}</Muted> : null}
+    </Card>
   );
 }
