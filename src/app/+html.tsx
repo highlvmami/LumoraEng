@@ -24,6 +24,14 @@ export default function Root({ children }: PropsWithChildren) {
         <meta name="apple-mobile-web-app-title" content="LumoraEng" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
 
+        {/* Service worker: PWA kurulabilirliği + çevrimdışı çalışma */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}",
+          }}
+        />
+
         <ScrollViewStyleReset />
       </head>
       <body>{children}</body>

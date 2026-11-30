@@ -1,13 +1,18 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { ActivityIndicator, Platform, View } from 'react-native';
 import { CloudProvider } from '@/lib/cloud/CloudProvider';
+import { setupPwa } from '@/lib/pwaSetup';
 import { AppProvider, useApp } from '@/store/AppStore';
 
 function Root() {
   const { isDark, colors, ready } = useApp();
   const base = isDark ? DarkTheme : DefaultTheme;
+
+  useEffect(() => {
+    if (Platform.OS === 'web') setupPwa();
+  }, []);
   if (!ready)
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg }}>
