@@ -26,6 +26,7 @@ function Root() {
         <Stack.Screen name="placement" options={{ title: 'Seviye testi' }} />
         <Stack.Screen name="badges" options={{ title: 'Rozetler' }} />
         <Stack.Screen name="stats" options={{ title: 'İstatistikler' }} />
+        <Stack.Screen name="words" options={{ title: 'Kelimelerim' }} />
       </Stack>
     </ThemeProvider>
   );

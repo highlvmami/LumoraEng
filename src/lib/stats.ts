@@ -1,13 +1,13 @@
 import { CardState, isLearned } from '@/lib/srs';
 import { TOPICS } from '@/data/topics';
-import { WORDS } from '@/data/words';
+import { Word, WORDS } from '@/data/words';
 import { addDays, dayKey } from '@/lib/streak';
 import { TestResult } from '@/store/AppStore';
 
 // S2: Konu bazlı güçlü/zayıf — öğrenilme oranı + test ortalaması birleşik skoru
-export function topicStats(cards: Record<number, CardState>, tests: TestResult[]) {
+export function topicStats(cards: Record<number, CardState>, tests: TestResult[], words: Word[] = WORDS) {
   return TOPICS.map((t) => {
-    const ws = WORDS.filter((w) => w.t === t.id);
+    const ws = words.filter((w) => w.t === t.id);
     if (!ws.length) return null;
     const learned = ws.filter((w) => isLearned(cards[w.id])).length;
     const learnRate = learned / ws.length;

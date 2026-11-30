@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useColorScheme } from 'react-native';
-import { Level, LEVELS, WORDS } from '@/data/words';
+import { Level, LEVELS, Word, WORDS } from '@/data/words';
 import { CardState, review } from '@/lib/srs';
 import { applyFreezes, currentStreak, dayKey, FREEZE_EVERY, MAX_FREEZES } from '@/lib/streak';
 import { XP } from '@/lib/xp';
@@ -25,13 +25,14 @@ type Persisted = {
   placement: Placement | null; // O10: seviye testi sonucu
   totalXp: number; // M2
   reminder: { on: boolean; hour: number; minute: number }; // M6
+  custom: Word[]; // K3: kullanıcının eklediği kelimeler
 };
 
 const KEY = 'lumoraeng/state/v1';
 const initial: Persisted = {
   v: 1, cards: {}, theme: 'system', levels: ['A1', 'A2'], tests: [], activity: {},
   dailyGoal: 20, freezes: 1, frozen: [], freezeAwardedAt: [], placement: null, totalXp: 0,
-  reminder: { on: false, hour: 20, minute: 0 },
+  reminder: { on: false, hour: 20, minute: 0 }, custom: [],
 };
 
 export { dayKey };
@@ -67,6 +68,9 @@ type Ctx = Persisted & {
   addTest: (r: TestResult) => void;
   addXp: (n: number) => void;
   setReminder: (r: { on: boolean; hour: number; minute: number }) => void;
+  allWords: Word[];
+  addWord: (w: Omit<Word, 'id'>) => void;
+  removeWord: (id: number) => void;
   reset: () => void;
 };
 
@@ -141,7 +145,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setLevels: (levels) =>
         setState((s) => ({ ...s, levels: levels.length ? LEVELS.filter((l) => levels.includes(l)) : s.levels })),
       addTest: (r) => setState((s) => ({ ...s, tests: [...s.tests, r] })),
-      reset: () => setState((s) => ({ ...initial, theme: s.theme })),
+      allWords: state.custom.length ? [...WORDS, ...state.custom] : WORDS,
+      addWord: (w) => setState((s) => ({ ...s, custom: [...s.custom, { ...w, id: Date.now() }] })),
+      removeWord: (id) =>
+        setState((s) => {
+          const cards = { ...s.cards };
+          delete cards[id];
+          return { ...s, custom: s.custom.filter((w) => w.id !== id), cards };
+        }),
+      reset: () => setState((s) => ({ ...initial, theme: s.theme, custom: s.custom })),
     }),
     [state, ready, isDark, answer, addXp],
   );

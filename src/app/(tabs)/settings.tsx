@@ -1,5 +1,7 @@
+import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Platform, Switch, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, Chip, Muted, Screen, Title } from '@/components/ui';
 import { disableDailyReminder, enableDailyReminder } from '@/lib/notify';
 import { ThemePref, useApp } from '@/store/AppStore';
@@ -13,7 +15,7 @@ const THEMES: { id: ThemePref; label: string }[] = [
 ];
 
 export default function SettingsScreen() {
-  const { theme, setTheme, colors, reset, dailyGoal, setDailyGoal, reminder, setReminder } = useApp();
+  const { theme, setTheme, colors, reset, dailyGoal, setDailyGoal, reminder, setReminder, custom } = useApp();
   const [confirm, setConfirm] = useState(false);
   const [note, setNote] = useState('');
 
@@ -73,6 +75,14 @@ export default function SettingsScreen() {
           </View>
         ) : null}
         {note ? <Muted style={{ marginTop: 10, color: colors.again }}>{note}</Muted> : null}
+      </Card>
+      <Card onPress={() => router.push('/words')} style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontSize: 17, fontWeight: '800', color: colors.text }}>Kendi kelimelerin</Text>
+          <Muted style={{ marginTop: 2 }}>{custom.length ? `${custom.length} kelime ekledin` : 'Kendi kelimelerini ekle, kart destende çıksın.'}</Muted>
+        </View>
+        <Ionicons name="add-circle" size={24} color={colors.primary} />
+        <Ionicons name="chevron-forward" size={20} color={colors.sub} />
       </Card>
       <Card style={{ marginTop: 12 }}>
         <Text style={{ fontSize: 17, fontWeight: '800', color: colors.text }}>Veriler</Text>

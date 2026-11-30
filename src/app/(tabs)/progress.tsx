@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { GoalRing } from '@/components/GoalRing';
 import { Button, Card, GradientCard, ProgressBar, Screen, Title } from '@/components/ui';
-import { LEVELS, WORDS } from '@/data/words';
+import { LEVELS } from '@/data/words';
 import { isDue, isLearned } from '@/lib/srs';
 import { bestStreak, lastNDays } from '@/lib/streak';
 import { BADGES } from '@/lib/badges';
@@ -14,7 +14,7 @@ import { LEVEL_COLORS } from '@/theme';
 
 export default function ProgressScreen() {
   const app = useApp();
-  const { cards, colors, activity, frozen, streak, todayCount, dailyGoal, freezes, placement } = app;
+  const { cards, colors, activity, frozen, streak, todayCount, dailyGoal, freezes, placement, allWords: WORDS } = app;
   const learned = WORDS.filter((w) => isLearned(cards[w.id])).length;
   const due = Object.values(cards).filter((c) => isDue(c)).length;
   const best = bestStreak(app);

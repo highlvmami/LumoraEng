@@ -6,8 +6,8 @@ import { topicStats, weeklyReport } from '@/lib/stats';
 import { useApp } from '@/store/AppStore';
 
 export default function StatsScreen() {
-  const { cards, tests, activity, colors } = useApp();
-  const topics = topicStats(cards, tests).sort((a, b) => b.score - a.score);
+  const { cards, tests, activity, colors, allWords } = useApp();
+  const topics = topicStats(cards, tests, allWords).sort((a, b) => b.score - a.score);
   const strong = topics.filter((t) => t.learned > 0 || t.testCount > 0).slice(0, 3);
   const weak = [...topics].reverse().slice(0, 3);
   const report = weeklyReport(activity);

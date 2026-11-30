@@ -5,13 +5,13 @@ import { DailyHeader } from '@/components/DailyHeader';
 import { WordOfDay } from '@/components/WordOfDay';
 import { buildQueue, StudySession } from '@/components/StudySession';
 import { Card, Chip, Screen } from '@/components/ui';
-import { Level, LEVELS, WORDS } from '@/data/words';
+import { Level, LEVELS } from '@/data/words';
 import { useApp } from '@/store/AppStore';
 import { LEVEL_COLORS } from '@/theme';
 
 export default function CardsScreen() {
-  const { levels, setLevels, cards, colors, placement } = useApp();
-  const pool = useMemo(() => WORDS.filter((w) => levels.includes(w.l)), [levels]);
+  const { levels, setLevels, cards, colors, placement, allWords } = useApp();
+  const pool = useMemo(() => allWords.filter((w) => levels.includes(w.l)), [levels, allWords]);
   const { dueCount, newCount } = buildQueue(pool, cards);
 
   const toggle = (l: Level) => {
