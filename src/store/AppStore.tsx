@@ -5,6 +5,7 @@ import { Level, LEVELS, Word, WORDS } from '@/data/words';
 import { CardState, review } from '@/lib/srs';
 import { applyFreezes, currentStreak, dayKey, FREEZE_EVERY, MAX_FREEZES } from '@/lib/streak';
 import { XP } from '@/lib/xp';
+import { decodeBackup, encodeBackup } from '@/lib/backup';
 import { dark, light, Palette } from '@/theme';
 
 export type ThemePref = 'system' | 'light' | 'dark';
@@ -71,6 +72,8 @@ type Ctx = Persisted & {
   allWords: Word[];
   addWord: (w: Omit<Word, 'id'>) => void;
   removeWord: (id: number) => void;
+  exportBackup: () => string;
+  importBackup: (code: string) => void;
   reset: () => void;
 };
 
@@ -153,6 +156,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           delete cards[id];
           return { ...s, custom: s.custom.filter((w) => w.id !== id), cards };
         }),
+      exportBackup: () => encodeBackup(state),
+      importBackup: (code) => {
+        const parsed = decodeBackup(code) as Persisted; // geçersizse hata fırlatır
+        const merged = { ...initial, ...parsed };
+        const fix = applyFreezes(merged);
+        setState(fix ? { ...merged, ...fix } : merged);
+      },
       reset: () => setState((s) => ({ ...initial, theme: s.theme, custom: s.custom })),
     }),
     [state, ready, isDark, answer, addXp],
