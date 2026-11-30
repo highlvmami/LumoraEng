@@ -56,6 +56,16 @@ export default function ProgressScreen() {
         <ProgressBar value={lvl.intoLevel / lvl.levelSpan} height={10} />
       </Card>
 
+      {/* S1-S4: İstatistikler */}
+      <Card onPress={() => router.push('/stats')} style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: colors.text, fontWeight: '800', fontSize: 16 }}>İstatistikler</Text>
+          <Text style={{ color: colors.sub, fontSize: 13, marginTop: 2 }}>Test grafiği, güçlü ve zayıf konular, haftalık rapor</Text>
+        </View>
+        <Ionicons name="bar-chart" size={22} color={colors.primary} />
+        <Ionicons name="chevron-forward" size={20} color={colors.sub} style={{ alignSelf: 'center' }} />
+      </Card>
+
       {/* M3: Rozetler */}
       <Card onPress={() => router.push('/badges')} style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ flex: 1 }}>
