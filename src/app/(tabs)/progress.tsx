@@ -1,39 +1,71 @@
+import { router } from 'expo-router';
 import React from 'react';
-import { Text, View } from 'react-native';
-import { Card, GradientCard, ProgressBar, Screen, Title } from '@/components/ui';
+import { Pressable, Text, View } from 'react-native';
+import { GoalRing } from '@/components/GoalRing';
+import { Button, Card, GradientCard, ProgressBar, Screen, Title } from '@/components/ui';
 import { LEVELS, WORDS } from '@/data/words';
 import { isDue, isLearned } from '@/lib/srs';
+import { bestStreak, lastNDays } from '@/lib/streak';
 import { dayKey, useApp } from '@/store/AppStore';
 import { LEVEL_COLORS } from '@/theme';
 
-// Faz 2'de streak, günlük hedef ve detaylı istatistiklerle genişletilecek
 export default function ProgressScreen() {
-  const { cards, colors, activity } = useApp();
+  const app = useApp();
+  const { cards, colors, activity, frozen, streak, todayCount, dailyGoal, freezes, placement } = app;
   const learned = WORDS.filter((w) => isLearned(cards[w.id])).length;
   const due = Object.values(cards).filter((c) => isDue(c)).length;
-  const today = activity[dayKey()] ?? 0;
+  const best = bestStreak(app);
 
   return (
     <Screen>
       <Title sub="Ne kadar yol aldığına bak.">İlerleme</Title>
-      <GradientCard>
-        <Text style={{ color: '#ffffffcc', fontWeight: '700' }}>Öğrenilen kelime</Text>
-        <Text style={{ color: '#fff', fontSize: 46, fontWeight: '900', marginVertical: 2 }}>
-          {learned}
-          <Text style={{ fontSize: 20, color: '#ffffffaa' }}> / {WORDS.length}</Text>
-        </Text>
-        <ProgressBar value={learned / WORDS.length} color="#fff" track="#ffffff40" height={10} />
+
+      {/* M1 + M4: günlük hedef halkası, streak, dondurma */}
+      <GradientCard style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+        <GoalRing value={todayCount / dailyGoal} size={78} stroke={9} color="#fff" track="#ffffff40">
+          <Text style={{ color: '#fff', fontWeight: '900', fontSize: 20 }}>{Math.min(todayCount, dailyGoal)}</Text>
+          <Text style={{ color: '#ffffffcc', fontSize: 11 }}>/{dailyGoal}</Text>
+        </GoalRing>
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: '#fff', fontWeight: '800', fontSize: 17 }}>
+            {todayCount >= dailyGoal ? 'Bugünlük tamam! 🎉' : 'Günlük hedef'}
+          </Text>
+          <View style={{ flexDirection: 'row', gap: 16, marginTop: 10 }}>
+            <View><Text style={{ color: '#fff', fontWeight: '900', fontSize: 22 }}>🔥 {streak}</Text><Text style={{ color: '#ffffffcc', fontSize: 12 }}>gün seri</Text></View>
+            <View><Text style={{ color: '#fff', fontWeight: '900', fontSize: 22 }}>🧊 {freezes}</Text><Text style={{ color: '#ffffffcc', fontSize: 12 }}>dondurma</Text></View>
+            <View><Text style={{ color: '#fff', fontWeight: '900', fontSize: 22 }}>{best}</Text><Text style={{ color: '#ffffffcc', fontSize: 12 }}>en uzun</Text></View>
+          </View>
+        </View>
       </GradientCard>
+
+      {/* Son 5 haftalık ısı haritası (M5'in çekirdeği) */}
+      <Card style={{ marginTop: 12 }}>
+        <Text style={{ fontWeight: '800', color: colors.text, marginBottom: 12 }}>Son 5 hafta</Text>
+        <Heatmap activity={activity} frozen={frozen} goal={dailyGoal} />
+      </Card>
+
       <View style={{ flexDirection: 'row', gap: 12, marginTop: 12 }}>
         <Card style={{ flex: 1 }}>
           <Text style={{ fontSize: 26, fontWeight: '900', color: colors.again }}>{due}</Text>
           <Text style={{ color: colors.sub, fontWeight: '600' }}>Tekrar bekleyen</Text>
         </Card>
         <Card style={{ flex: 1 }}>
-          <Text style={{ fontSize: 26, fontWeight: '900', color: colors.good }}>{today}</Text>
-          <Text style={{ color: colors.sub, fontWeight: '600' }}>Bugün çalışılan</Text>
+          <Text style={{ fontSize: 26, fontWeight: '900', color: colors.good }}>
+            {learned}<Text style={{ fontSize: 14, color: colors.sub }}>/{WORDS.length}</Text>
+          </Text>
+          <Text style={{ color: colors.sub, fontWeight: '600' }}>Öğrenilen kelime</Text>
         </Card>
       </View>
+
+      {!placement ? (
+        <Button
+          label="Seviye belirleme testi"
+          variant="soft"
+          style={{ marginTop: 12 }}
+          onPress={() => router.push('/placement')}
+        />
+      ) : null}
+
       <Text style={{ fontSize: 19, fontWeight: '800', color: colors.text, marginTop: 22, marginBottom: 10 }}>Seviyelere göre</Text>
       <Card style={{ gap: 16 }}>
         {LEVELS.map((l) => {
@@ -44,9 +76,7 @@ export default function ProgressScreen() {
             <View key={l}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 }}>
                 <Text style={{ fontWeight: '800', color: colors.text }}>{l}</Text>
-                <Text style={{ color: colors.sub, fontWeight: '600' }}>
-                  {n}/{ws.length} · %{pct}
-                </Text>
+                <Text style={{ color: colors.sub, fontWeight: '600' }}>{n}/{ws.length} · %{pct}</Text>
               </View>
               <ProgressBar value={n / ws.length} color={LEVEL_COLORS[l]} height={10} />
             </View>
@@ -54,5 +84,30 @@ export default function ProgressScreen() {
         })}
       </Card>
     </Screen>
+  );
+}
+
+function Heatmap({ activity, frozen, goal }: { activity: Record<string, number>; frozen: string[]; goal: number }) {
+  const { colors } = useApp();
+  const days = lastNDays(35);
+  const today = dayKey();
+  const cell = (count: number, isFrozen: boolean, isToday: boolean) => {
+    let bg = colors.cardAlt;
+    if (isFrozen) bg = colors.primarySoft;
+    else if (count >= goal) bg = colors.good;
+    else if (count >= goal / 2) bg = colors.good + '99';
+    else if (count > 0) bg = colors.good + '44';
+    return { backgroundColor: bg, borderWidth: isToday ? 2 : 0, borderColor: colors.primary };
+  };
+  return (
+    <View style={{ flexDirection: 'row', gap: 6 }}>
+      {Array.from({ length: 5 }, (_, w) => (
+        <View key={w} style={{ gap: 6, flex: 1 }}>
+          {days.slice(w * 7, w * 7 + 7).map((d) => (
+            <View key={d} style={[{ aspectRatio: 1, borderRadius: 6 }, cell(activity[d] ?? 0, frozen.includes(d), d === today)]} />
+          ))}
+        </View>
+      ))}
+    </View>
   );
 }

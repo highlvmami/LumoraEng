@@ -1,12 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useColorScheme } from 'react-native';
-import { Level, LEVELS } from '@/data/words';
+import { Level, LEVELS, WORDS } from '@/data/words';
 import { CardState, review } from '@/lib/srs';
+import { applyFreezes, currentStreak, dayKey, FREEZE_EVERY, MAX_FREEZES } from '@/lib/streak';
 import { dark, light, Palette } from '@/theme';
 
 export type ThemePref = 'system' | 'light' | 'dark';
 export type TestResult = { topic: string; score: number; total: number; at: number };
+export type Placement = { level: Level; scores: Record<Level, number>; at: number };
 
 type Persisted = {
   v: 1;
@@ -15,19 +17,48 @@ type Persisted = {
   levels: Level[];
   tests: TestResult[];
   activity: Record<string, number>; // 'YYYY-MM-DD' -> o gün yapılan tekrar sayısı
+  dailyGoal: number; // M1: günlük kart hedefi
+  freezes: number; // M4: kalan streak dondurma hakkı
+  frozen: string[]; // dondurmayla kurtarılan günler
+  freezeAwardedAt: string[]; // hak kazanılan günler (aynı gün iki kez verilmesin)
+  placement: Placement | null; // O10: seviye testi sonucu
 };
 
 const KEY = 'lumoraeng/state/v1';
-const initial: Persisted = { v: 1, cards: {}, theme: 'system', levels: ['A1', 'A2'], tests: [], activity: {} };
+const initial: Persisted = {
+  v: 1, cards: {}, theme: 'system', levels: ['A1', 'A2'], tests: [], activity: {},
+  dailyGoal: 20, freezes: 1, frozen: [], freezeAwardedAt: [], placement: null,
+};
 
-export const dayKey = (d = new Date()) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export { dayKey };
+
+// Günlük hedef tamamlandığında, seri 7'nin katına ulaştıysa dondurma hakkı ver
+function withActivity(s: Persisted, n: number): Persisted {
+  const today = dayKey();
+  const next = { ...s, activity: { ...s.activity, [today]: (s.activity[today] ?? 0) + n } };
+  const streak = currentStreak(next, today);
+  if (
+    (s.activity[today] ?? 0) < s.dailyGoal &&
+    next.activity[today] >= s.dailyGoal &&
+    streak > 0 && streak % FREEZE_EVERY === 0 &&
+    !s.freezeAwardedAt.includes(today)
+  ) {
+    next.freezes = Math.min(MAX_FREEZES, s.freezes + 1);
+    next.freezeAwardedAt = [...s.freezeAwardedAt, today];
+  }
+  return next;
+}
 
 type Ctx = Persisted & {
   ready: boolean;
   colors: Palette;
   isDark: boolean;
   answer: (id: number, knew: boolean) => void;
+  addActivity: (n: number) => void;
+  setDailyGoal: (n: number) => void;
+  setPlacement: (p: Placement, markKnown: Level[]) => void;
+  streak: number;
+  todayCount: number;
   setTheme: (t: ThemePref) => void;
   setLevels: (l: Level[]) => void;
   addTest: (r: TestResult) => void;
@@ -45,7 +76,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     AsyncStorage.getItem(KEY)
       .then((s) => {
-        if (s) setState({ ...initial, ...JSON.parse(s) });
+        const loaded: Persisted = s ? { ...initial, ...JSON.parse(s) } : initial;
+        const fix = applyFreezes(loaded);
+        setState(fix ? { ...loaded, ...fix } : loaded);
       })
       .catch(() => {})
       .finally(() => setReady(true));
@@ -61,14 +94,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [state, ready]);
 
   const answer = useCallback((id: number, knew: boolean) => {
-    setState((s) => {
-      const today = dayKey();
-      return {
-        ...s,
-        cards: { ...s.cards, [id]: review(s.cards[id], knew) },
-        activity: { ...s.activity, [today]: (s.activity[today] ?? 0) + 1 },
-      };
-    });
+    setState((s) => withActivity({ ...s, cards: { ...s.cards, [id]: review(s.cards[id], knew) } }, 1));
   }, []);
 
   const isDark = state.theme === 'dark' || (state.theme === 'system' && scheme === 'dark');
@@ -77,6 +103,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     () => ({
       ...state,
       ready,
+      streak: currentStreak(state),
+      todayCount: state.activity[dayKey()] ?? 0,
+      addActivity: (n) => setState((s) => withActivity(s, n)),
+      setDailyGoal: (dailyGoal) => setState((s) => ({ ...s, dailyGoal })),
+      setPlacement: (placement, markKnown) =>
+        setState((s) => {
+          // Geçilen seviyelerdeki kelimeler "öğrenildi" sayılır; tekrarları 10-40 güne yayılır
+          const cards = { ...s.cards };
+          const now = Date.now();
+          for (const w of WORDS) {
+            if (!markKnown.includes(w.l) || cards[w.id]) continue;
+            const interval = 10 + Math.floor(Math.random() * 30);
+            cards[w.id] = { reps: 2, ease: 2.5, interval, due: now + interval * 86400000, lapses: 0, seen: now };
+          }
+          return { ...s, placement, cards, levels: [placement.level] };
+        }),
       isDark,
       colors: isDark ? dark : light,
       answer,

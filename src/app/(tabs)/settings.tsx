@@ -10,7 +10,7 @@ const THEMES: { id: ThemePref; label: string }[] = [
 ];
 
 export default function SettingsScreen() {
-  const { theme, setTheme, colors, reset } = useApp();
+  const { theme, setTheme, colors, reset, dailyGoal, setDailyGoal } = useApp();
   const [confirm, setConfirm] = useState(false);
   return (
     <Screen>
@@ -21,6 +21,15 @@ export default function SettingsScreen() {
         <View style={{ flexDirection: 'row', gap: 8 }}>
           {THEMES.map((t) => (
             <Chip key={t.id} label={t.label} active={theme === t.id} onPress={() => setTheme(t.id)} />
+          ))}
+        </View>
+      </Card>
+      <Card style={{ marginTop: 12 }}>
+        <Text style={{ fontSize: 17, fontWeight: '800', color: colors.text }}>Günlük hedef</Text>
+        <Muted style={{ marginTop: 2, marginBottom: 12 }}>Her gün kaç kart çalışmak istiyorsun?</Muted>
+        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+          {[10, 20, 30, 50].map((g) => (
+            <Chip key={g} label={`${g} kart`} active={dailyGoal === g} onPress={() => setDailyGoal(g)} />
           ))}
         </View>
       </Card>

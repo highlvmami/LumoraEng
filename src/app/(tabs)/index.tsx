@@ -1,13 +1,15 @@
 import React, { useMemo } from 'react';
 import { Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { DailyHeader } from '@/components/DailyHeader';
 import { buildQueue, StudySession } from '@/components/StudySession';
-import { Chip, Screen } from '@/components/ui';
+import { Card, Chip, Screen } from '@/components/ui';
 import { Level, LEVELS, WORDS } from '@/data/words';
 import { useApp } from '@/store/AppStore';
 import { LEVEL_COLORS } from '@/theme';
 
 export default function CardsScreen() {
-  const { levels, setLevels, cards, colors } = useApp();
+  const { levels, setLevels, cards, colors, placement } = useApp();
   const pool = useMemo(() => WORDS.filter((w) => levels.includes(w.l)), [levels]);
   const { dueCount, newCount } = buildQueue(pool, cards);
 
@@ -24,7 +26,18 @@ export default function CardsScreen() {
   return (
     <Screen>
       <Text style={{ fontSize: 28, fontWeight: '800', color: colors.text, letterSpacing: -0.5 }}>Kelime Kartları</Text>
-      <Text style={{ color: colors.sub, fontSize: 15, marginTop: 4 }}>Seviye aralığını seç, kartları kaydır.</Text>
+      <View style={{ marginTop: 14 }}>
+        <DailyHeader />
+      </View>
+      {!placement && Object.keys(cards).length === 0 ? (
+        <Card onPress={() => router.push('/placement')} style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.primarySoft, borderColor: colors.primarySoft }}>
+          <Text style={{ fontSize: 26 }}>🎯</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: colors.primary, fontWeight: '800', fontSize: 15 }}>Seviyeni belirle</Text>
+            <Text style={{ color: colors.sub, fontSize: 13, marginTop: 2 }}>3 dakikalık test, bildiğin kelimeleri atlamanı sağlar.</Text>
+          </View>
+        </Card>
+      ) : null}
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
         {LEVELS.map((l) => (
           <Chip key={l} label={l} active={levels.includes(l)} color={LEVEL_COLORS[l]} onPress={() => toggle(l)} />
