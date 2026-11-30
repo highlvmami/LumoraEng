@@ -87,7 +87,8 @@ export default function SettingsScreen() {
       <Card style={{ marginTop: 12 }}>
         <Text style={{ fontSize: 17, fontWeight: '800', color: colors.text }}>Veriler</Text>
         <Muted style={{ marginTop: 2, marginBottom: 12 }}>İlerlemen bu cihazda saklanır, internet olmadan da çalışır.</Muted>
-        <Button label="Yedekle ve geri yükle" variant="soft" onPress={() => router.push('/backup')} />
+        <Button label="Hesap ve bulut senkron" variant="soft" onPress={() => router.push('/cloud')} />
+        <Button label="Yedekle ve geri yükle (hesapsız)" variant="soft" style={{ marginTop: 10 }} onPress={() => router.push('/backup')} />
         <Button
           label={confirm ? 'Emin misin? Tekrar dokun' : 'İlerlemeyi sıfırla'}
           variant={confirm ? 'again' : 'soft'}

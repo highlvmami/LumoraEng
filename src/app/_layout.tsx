@@ -2,6 +2,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import { ActivityIndicator, View } from 'react-native';
+import { CloudProvider } from '@/lib/cloud/CloudProvider';
 import { AppProvider, useApp } from '@/store/AppStore';
 
 function Root() {
@@ -28,6 +29,7 @@ function Root() {
         <Stack.Screen name="stats" options={{ title: 'İstatistikler' }} />
         <Stack.Screen name="words" options={{ title: 'Kelimelerim' }} />
         <Stack.Screen name="backup" options={{ title: 'Yedekle ve geri yükle' }} />
+        <Stack.Screen name="cloud" options={{ title: 'Hesap ve senkron' }} />
       </Stack>
     </ThemeProvider>
   );
@@ -36,7 +38,9 @@ function Root() {
 export default function Layout() {
   return (
     <AppProvider>
-      <Root />
+      <CloudProvider>
+        <Root />
+      </CloudProvider>
     </AppProvider>
   );
 }
