@@ -4,13 +4,17 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, TextStyle, View, Vie
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '@/store/AppStore';
 
+export const CONTENT_MAX_WIDTH = 620;
+
 export function Screen({ children, scroll = true, style }: { children: React.ReactNode; scroll?: boolean; style?: ViewStyle }) {
   const { colors } = useApp();
   const insets = useSafeAreaInsets();
   const pad = { paddingTop: insets.top + 12, paddingHorizontal: 18, paddingBottom: 28 };
-  if (!scroll) return <View style={[{ flex: 1, backgroundColor: colors.bg }, pad, style]}>{children}</View>;
+  // Geniş ekranlarda (web/masaüstü) içerik ortalanmış tek bir kolonda durur.
+  const column: ViewStyle = { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' };
+  if (!scroll) return <View style={[{ flex: 1, backgroundColor: colors.bg }, pad, column, style]}>{children}</View>;
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={[pad, style]} showsVerticalScrollIndicator={false}>
+    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={[pad, column, style]} showsVerticalScrollIndicator={false}>
       {children}
     </ScrollView>
   );

@@ -14,7 +14,8 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.sub,
-        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.border },
+        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.border, maxWidth: 620, width: '100%', alignSelf: 'center' },
+        tabBarItemStyle: { maxWidth: 160 },
         tabBarLabelStyle: { fontWeight: '700', fontSize: 11 },
       }}
     >
