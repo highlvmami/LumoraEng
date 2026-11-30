@@ -19,8 +19,9 @@ export default function TabsLayout() {
         tabBarLabelStyle: { fontWeight: '700', fontSize: 11 },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Kartlar', tabBarIcon: icon('albums') }} />
-      <Tabs.Screen name="lessons" options={{ title: 'Dersler', tabBarIcon: icon('book') }} />
+      <Tabs.Screen name="index" options={{ title: 'Ana Sayfa', tabBarIcon: icon('home') }} />
+      <Tabs.Screen name="cards" options={{ title: 'Kartlar', tabBarIcon: icon('albums') }} />
+      <Tabs.Screen name="grammar" options={{ title: 'Anlatım', tabBarIcon: icon('school') }} />
       <Tabs.Screen name="progress" options={{ title: 'İlerleme', tabBarIcon: icon('stats-chart') }} />
       <Tabs.Screen name="settings" options={{ title: 'Ayarlar', tabBarIcon: icon('settings') }} />
     </Tabs>

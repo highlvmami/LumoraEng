@@ -27,13 +27,14 @@ type Persisted = {
   totalXp: number; // M2
   reminder: { on: boolean; hour: number; minute: number }; // M6
   custom: Word[]; // K3: kullanıcının eklediği kelimeler
+  grammarRead: string[]; // okunan konu anlatımı dersleri
 };
 
 const KEY = 'lumoraeng/state/v1';
 const initial: Persisted = {
   v: 1, cards: {}, theme: 'system', levels: ['A1', 'A2'], tests: [], activity: {},
   dailyGoal: 20, freezes: 1, frozen: [], freezeAwardedAt: [], placement: null, totalXp: 0,
-  reminder: { on: false, hour: 20, minute: 0 }, custom: [],
+  reminder: { on: false, hour: 20, minute: 0 }, custom: [], grammarRead: [],
 };
 
 export { dayKey };
@@ -74,6 +75,7 @@ type Ctx = Persisted & {
   removeWord: (id: number) => void;
   exportBackup: () => string;
   importBackup: (code: string) => void;
+  markGrammarRead: (id: string) => void;
   reset: () => void;
 };
 
@@ -156,6 +158,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           delete cards[id];
           return { ...s, custom: s.custom.filter((w) => w.id !== id), cards };
         }),
+      markGrammarRead: (id) =>
+        setState((s) => (s.grammarRead.includes(id) ? s : { ...s, grammarRead: [...s.grammarRead, id] })),
       exportBackup: () => encodeBackup(state),
       importBackup: (code) => {
         const parsed = decodeBackup(code) as Persisted; // geçersizse hata fırlatır
