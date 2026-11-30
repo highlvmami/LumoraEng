@@ -645,6 +645,56 @@ export const GRAMMAR: GrammarLesson[] = [
   },
 ];
 
+// Her konu için tek soruluk mini test
+const QUIZZES: Record<string, GrammarQuiz> = {
+  'a1-intro': { q: 'Hangisi "o (kadın)" demektir?', options: ['he', 'she', 'it'], answer: 1 },
+  'a1-tobe': { q: 'They ___ at home.', options: ['is', 'am', 'are'], answer: 2, explain: 'They ile "are" kullanılır.' },
+  'a1-articles': { q: '___ apple (bir elma)', options: ['a', 'an', 'the'], answer: 1, explain: 'Sesli harfle başladığı için "an".' },
+  'a1-plurals': { q: '"city" çoğulu?', options: ['citys', 'cities', 'cityes'], answer: 1, explain: 'Ünsüz + y → -ies.' },
+  'a1-demonstratives': { q: 'Uzaktaki çoğul nesneler için?', options: ['this', 'these', 'those'], answer: 2 },
+  'a1-havegot': { q: 'She ___ got blue eyes.', options: ['have', 'has', 'is'], answer: 1, explain: 'He/She/It ile "has".' },
+  'a1-present-simple': { q: 'He ___ coffee.', options: ['like', 'likes', 'liking'], answer: 1, explain: '3. tekil kişide fiile -s eklenir.' },
+  'a1-present-simple-neg': { q: 'She ___ like tea.', options: ["don't", "doesn't", 'not'], answer: 1, explain: 'He/She/It ile "doesn\'t".' },
+  'a1-adverbs-frequency': { q: '"asla" hangisi?', options: ['always', 'often', 'never'], answer: 2 },
+  'a1-there-is': { q: '___ two cats in the garden.', options: ['There is', 'There are', 'It is'], answer: 1, explain: 'Çoğul → There are.' },
+  'a1-can': { q: 'She can ___.', options: ['swims', 'swim', 'swimming'], answer: 1, explain: 'can\'dan sonra fiil yalın kalır.' },
+  'a1-possessive': { q: '"Tom\'un arabası"?', options: ["Tom car", "Tom's car", 'car Tom'], answer: 1 },
+  'a1-prepositions': { q: 'I get up ___ 7 o\'clock.', options: ['in', 'on', 'at'], answer: 2, explain: 'Saatlerle "at".' },
+  'a1-present-continuous': { q: 'I ___ reading now.', options: ['am', 'is', 'are'], answer: 0, explain: 'I ile "am".' },
+
+  'a2-was-were': { q: 'They ___ at school.', options: ['was', 'were', 'are'], answer: 1 },
+  'a2-past-regular': { q: '"watch" geçmiş hali?', options: ['watched', 'watchs', 'watening'], answer: 0 },
+  'a2-past-irregular': { q: '"go" geçmiş hali?', options: ['goed', 'went', 'gone'], answer: 1 },
+  'a2-simple-vs-cont': { q: 'Look! It ___ right now.', options: ['rains', 'is raining', 'rained'], answer: 1, explain: 'Şu an olan → Present Continuous.' },
+  'a2-quantifiers': { q: 'How ___ water?', options: ['many', 'much', 'any'], answer: 1, explain: 'water sayılamaz → much.' },
+  'a2-comparatives': { q: 'This car is ___ than that.', options: ['fast', 'faster', 'fastest'], answer: 1 },
+  'a2-superlatives': { q: 'the ___ building (en yüksek)', options: ['taller', 'tallest', 'most tall'], answer: 1 },
+  'a2-going-to': { q: 'I ___ going to study.', options: ['am', 'is', 'will'], answer: 0 },
+  'a2-will': { q: 'Tahmin: It ___ rain tomorrow.', options: ['will', 'is', 'going'], answer: 0 },
+  'a2-past-continuous': { q: 'I ___ sleeping at 11 pm.', options: ['am', 'was', 'were'], answer: 1 },
+  'a2-present-perfect': { q: 'I have ___ my work.', options: ['finish', 'finished', 'finishing'], answer: 1, explain: 'have + V3.' },
+
+  'b1-pp-vs-past': { q: 'I ___ Paris in 2019.', options: ['visited', 'have visited', 'visit'], answer: 0, explain: 'Belirli zaman (2019) → Past Simple.' },
+  'b1-pp-continuous': { q: 'I have ___ studying for 2 hours.', options: ['been', 'being', 'be'], answer: 0 },
+  'b1-past-perfect': { q: 'The train ___ left when I arrived.', options: ['has', 'had', 'have'], answer: 1 },
+  'b1-first-conditional': { q: 'If it ___, I will stay home.', options: ['rains', 'will rain', 'rained'], answer: 0, explain: 'If kısmında will olmaz.' },
+  'b1-second-conditional': { q: 'If I ___ money, I would travel.', options: ['have', 'had', 'will have'], answer: 1 },
+  'b1-modals-obligation': { q: '"gerek yok" anlamı?', options: ["mustn't", "don't have to", 'must'], answer: 1, explain: "mustn't = yasak; don't have to = gerek yok." },
+  'b1-used-to': { q: 'I ___ play the guitar. (eskiden)', options: ['use to', 'used to', 'am used to'], answer: 1 },
+  'b1-passive-intro': { q: 'The house ___ built in 1990.', options: ['was', 'is', 'has'], answer: 0, explain: 'Geçmiş edilgen → was + V3.' },
+  'b1-relative': { q: 'The man ___ called is my boss.', options: ['which', 'who', 'where'], answer: 1, explain: 'İnsan → who.' },
+  'b1-gerund-infinitive': { q: 'I enjoy ___.', options: ['read', 'to read', 'reading'], answer: 2, explain: 'enjoy + -ing.' },
+
+  'b2-third-conditional': { q: 'If I had studied, I ___ passed.', options: ['would', 'would have', 'will have'], answer: 1 },
+  'b2-passive-all': { q: 'The report is ___ written now.', options: ['being', 'been', 'be'], answer: 0 },
+  'b2-reported-speech': { q: '"I am tired" → He said he ___ tired.', options: ['is', 'was', 'were'], answer: 1, explain: 'Zaman bir adım geriye kayar.' },
+  'b2-deduction': { q: 'That ___ be true! (imkânsız)', options: ["can't", 'must', 'might'], answer: 0 },
+  'b2-wish': { q: 'I wish I ___ taller.', options: ['am', 'were', 'was'], answer: 1, explain: 'wish + were (hayali).' },
+  'b2-future-perfect': { q: 'By 2030 I ___ finished school.', options: ['will', 'will be', 'will have'], answer: 2 },
+  'b2-linking': { q: '___ the rain, we walked.', options: ['Although', 'Despite', 'However'], answer: 1, explain: 'Despite + isim (the rain).' },
+};
+for (const l of GRAMMAR) l.quiz = QUIZZES[l.id];
+
 export const GRAMMAR_LEVELS: Level[] = ['A1', 'A2', 'B1', 'B2'];
 export const grammarByLevel = (l: Level) => GRAMMAR.filter((g) => g.level === l).sort((a, b) => a.order - b.order);
 export const grammarById = (id: string) => GRAMMAR.find((g) => g.id === id);
