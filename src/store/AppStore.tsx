@@ -28,13 +28,14 @@ type Persisted = {
   reminder: { on: boolean; hour: number; minute: number }; // M6
   custom: Word[]; // K3: kullanıcının eklediği kelimeler
   grammarRead: string[]; // okunan konu anlatımı dersleri
+  profileName: string; // kullanıcının adı (hoş geldin ekranı)
 };
 
 const KEY = 'lumoraeng/state/v1';
 const initial: Persisted = {
   v: 1, cards: {}, theme: 'system', levels: ['A1', 'A2'], tests: [], activity: {},
   dailyGoal: 20, freezes: 1, frozen: [], freezeAwardedAt: [], placement: null, totalXp: 0,
-  reminder: { on: false, hour: 20, minute: 0 }, custom: [], grammarRead: [],
+  reminder: { on: false, hour: 20, minute: 0 }, custom: [], grammarRead: [], profileName: '',
 };
 
 export { dayKey };
@@ -76,6 +77,7 @@ type Ctx = Persisted & {
   exportBackup: () => string;
   importBackup: (code: string) => void;
   markGrammarRead: (id: string) => void;
+  setProfileName: (name: string) => void;
   reset: () => void;
 };
 
@@ -160,6 +162,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }),
       markGrammarRead: (id) =>
         setState((s) => (s.grammarRead.includes(id) ? s : { ...s, grammarRead: [...s.grammarRead, id] })),
+      setProfileName: (profileName) => setState((s) => ({ ...s, profileName })),
       exportBackup: () => encodeBackup(state),
       importBackup: (code) => {
         const parsed = decodeBackup(code) as Persisted; // geçersizse hata fırlatır
@@ -167,7 +170,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const fix = applyFreezes(merged);
         setState(fix ? { ...merged, ...fix } : merged);
       },
-      reset: () => setState((s) => ({ ...initial, theme: s.theme, custom: s.custom })),
+      reset: () => setState((s) => ({ ...initial, theme: s.theme, custom: s.custom, profileName: s.profileName })),
     }),
     [state, ready, isDark, answer, addXp],
   );

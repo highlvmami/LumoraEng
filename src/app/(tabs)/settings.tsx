@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { Platform, Switch, Text, View } from 'react-native';
+import { Platform, Switch, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Card, Chip, Muted, Screen, Title } from '@/components/ui';
 import { disableDailyReminder, enableDailyReminder } from '@/lib/notify';
@@ -15,7 +15,7 @@ const THEMES: { id: ThemePref; label: string }[] = [
 ];
 
 export default function SettingsScreen() {
-  const { theme, setTheme, colors, reset, dailyGoal, setDailyGoal, reminder, setReminder, custom } = useApp();
+  const { theme, setTheme, colors, reset, dailyGoal, setDailyGoal, reminder, setReminder, custom, profileName, setProfileName } = useApp();
   const [confirm, setConfirm] = useState(false);
   const [note, setNote] = useState('');
 
@@ -41,6 +41,17 @@ export default function SettingsScreen() {
   return (
     <Screen>
       <Title>Ayarlar</Title>
+      <Card style={{ marginBottom: 12 }}>
+        <Text style={{ fontSize: 17, fontWeight: '800', color: colors.text }}>Adın</Text>
+        <Muted style={{ marginTop: 2, marginBottom: 12 }}>Ana sayfada seni adınla karşılayalım.</Muted>
+        <TextInput
+          value={profileName}
+          onChangeText={setProfileName}
+          placeholder="Adını yaz"
+          placeholderTextColor={colors.sub}
+          style={{ backgroundColor: colors.cardAlt, color: colors.text, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, borderWidth: 1, borderColor: colors.border }}
+        />
+      </Card>
       <Card>
         <Text style={{ fontSize: 17, fontWeight: '800', color: colors.text }}>Görünüm</Text>
         <Muted style={{ marginTop: 2, marginBottom: 12 }}>Karanlık mod telefonunun ayarını takip edebilir.</Muted>

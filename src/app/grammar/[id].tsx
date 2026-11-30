@@ -1,8 +1,9 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import React, { useEffect } from 'react';
-import { Text, View } from 'react-native';
-import { Button, Card, Screen } from '@/components/ui';
-import { GrammarBlock, grammarById, grammarByLevel } from '@/data/grammar';
+import React, { useEffect, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { Button, Screen } from '@/components/ui';
+import { TappableSentence } from '@/components/TappableSentence';
+import { GrammarBlock, GrammarQuiz, grammarById, grammarByLevel } from '@/data/grammar';
 import { useApp } from '@/store/AppStore';
 import { LEVEL_COLORS } from '@/theme';
 
@@ -16,11 +17,7 @@ export default function GrammarDetail() {
   }, [lesson?.id]);
 
   if (!lesson)
-    return (
-      <Screen>
-        <Text style={{ color: colors.text }}>Ders bulunamadı.</Text>
-      </Screen>
-    );
+    return <Screen><Text style={{ color: colors.text }}>Ders bulunamadı.</Text></Screen>;
 
   const siblings = grammarByLevel(lesson.level);
   const idx = siblings.findIndex((l) => l.id === lesson.id);
@@ -29,56 +26,103 @@ export default function GrammarDetail() {
   return (
     <Screen>
       <Stack.Screen options={{ title: `${lesson.level} · Konu Anlatımı` }} />
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-        <View style={{ paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999, backgroundColor: LEVEL_COLORS[lesson.level] }}>
-          <Text style={{ color: '#fff', fontWeight: '800', fontSize: 12 }}>{lesson.level}</Text>
+      <NotebookPage colors={colors}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+          <View style={{ paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999, backgroundColor: LEVEL_COLORS[lesson.level] }}>
+            <Text style={{ color: '#fff', fontWeight: '800', fontSize: 12 }}>{lesson.level}</Text>
+          </View>
+          <Text style={{ color: colors.paperText + '99', fontSize: 13 }}>Konu {lesson.order}</Text>
         </View>
-        <Text style={{ color: colors.sub, fontSize: 13 }}>Konu {lesson.order}</Text>
-      </View>
-      <Text style={{ fontSize: 24, fontWeight: '800', color: colors.text, letterSpacing: -0.4, marginBottom: 16 }}>{lesson.title}</Text>
+        <Text style={{ fontSize: 23, fontWeight: '800', color: colors.paperText, letterSpacing: -0.3, marginBottom: 16 }}>{lesson.title}</Text>
 
-      <View style={{ gap: 12 }}>
-        {lesson.blocks.map((b, i) => <Block key={i} b={b} colors={colors} />)}
-      </View>
+        <View style={{ gap: 14 }}>
+          {lesson.blocks.map((b, i) => <Block key={i} b={b} colors={colors} />)}
+        </View>
+
+        {lesson.quiz ? <QuizCard quiz={lesson.quiz} colors={colors} /> : null}
+      </NotebookPage>
 
       {next ? (
-        <Button label={`Sonraki: ${next.title}`} variant="primary" style={{ marginTop: 20 }}
+        <Button label={`Sonraki: ${next.title}`} variant="primary" style={{ marginTop: 16 }}
           onPress={() => router.replace(`/grammar/${next.id}`)} />
       ) : (
-        <Button label="Konu listesine dön" variant="soft" style={{ marginTop: 20 }} onPress={() => router.back()} />
+        <Button label="Konu listesine dön" variant="soft" style={{ marginTop: 16 }} onPress={() => router.back()} />
       )}
     </Screen>
   );
 }
 
+// Çizgili defter sayfası
+function NotebookPage({ children, colors }: { children: React.ReactNode; colors: any }) {
+  return (
+    <View style={{ backgroundColor: colors.paper, borderRadius: 16, overflow: 'hidden', borderWidth: 1, borderColor: colors.paperLine }}>
+      {/* satır çizgileri */}
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, paddingTop: 44 }} pointerEvents="none">
+        {Array.from({ length: 60 }).map((_, i) => (
+          <View key={i} style={{ height: 1, backgroundColor: colors.paperLine, marginTop: 27 }} />
+        ))}
+      </View>
+      {/* kırmızı kenar çizgisi */}
+      <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: 0, left: 34, width: 2, backgroundColor: colors.paperMargin, opacity: 0.6 }} />
+      <View style={{ paddingLeft: 48, paddingRight: 18, paddingVertical: 20 }}>{children}</View>
+    </View>
+  );
+}
+
 function Block({ b, colors }: { b: GrammarBlock; colors: any }) {
   if (b.type === 'heading')
-    return <Text style={{ fontSize: 16, fontWeight: '800', color: colors.text, marginTop: 4 }}>{b.text}</Text>;
+    return <Text style={{ fontSize: 16, fontWeight: '800', color: colors.paperText, marginTop: 4 }}>{b.text}</Text>;
   if (b.type === 'p')
-    return <Text style={{ fontSize: 15, lineHeight: 23, color: colors.text }}>{b.text}</Text>;
+    return <Text style={{ fontSize: 15.5, lineHeight: 27, color: colors.paperText }}>{b.text}</Text>;
   if (b.type === 'structure')
     return (
-      <View style={{ backgroundColor: colors.primarySoft, borderRadius: 12, padding: 14, borderLeftWidth: 4, borderLeftColor: colors.primary }}>
-        <Text style={{ color: colors.primary, fontWeight: '700', fontSize: 12, marginBottom: 4 }}>YAPI</Text>
-        <Text style={{ color: colors.text, fontSize: 15, fontWeight: '600' }}>{b.text}</Text>
+      <View style={{ backgroundColor: colors.primary + '14', borderRadius: 12, padding: 14, borderLeftWidth: 4, borderLeftColor: colors.primary }}>
+        <Text style={{ color: colors.primary, fontWeight: '800', fontSize: 12, marginBottom: 4 }}>YAPI</Text>
+        <Text style={{ color: colors.paperText, fontSize: 15, fontWeight: '700' }}>{b.text}</Text>
       </View>
     );
   if (b.type === 'note')
     return (
-      <View style={{ backgroundColor: colors.cardAlt, borderRadius: 12, padding: 14, flexDirection: 'row', gap: 8 }}>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
         <Text style={{ fontSize: 15 }}>💡</Text>
-        <Text style={{ color: colors.sub, fontSize: 14, lineHeight: 21, flex: 1 }}>{b.text}</Text>
+        <Text style={{ color: colors.paperText + 'CC', fontSize: 14, lineHeight: 22, flex: 1 }}>{b.text}</Text>
       </View>
     );
-  // examples
+  // examples — dokunulabilir
   return (
-    <Card style={{ gap: 10 }}>
-      {b.items.map((it, i) => (
-        <View key={i} style={{ gap: 2 }}>
-          <Text style={{ color: colors.text, fontSize: 15.5, fontWeight: '700' }}>{it.en}</Text>
-          <Text style={{ color: colors.sub, fontSize: 14 }}>{it.tr}</Text>
-        </View>
-      ))}
-    </Card>
+    <View style={{ gap: 14 }}>
+      {b.items.map((it, i) => <TappableSentence key={i} en={it.en} tr={it.tr} paper />)}
+    </View>
+  );
+}
+
+function QuizCard({ quiz, colors }: { quiz: GrammarQuiz; colors: any }) {
+  const [picked, setPicked] = useState<number | null>(null);
+  const answered = picked !== null;
+  return (
+    <View style={{ marginTop: 20, backgroundColor: colors.card, borderRadius: 14, padding: 16, borderWidth: 1, borderColor: colors.border }}>
+      <Text style={{ color: colors.primary, fontWeight: '800', fontSize: 12, marginBottom: 6 }}>MİNİ TEST</Text>
+      <Text style={{ color: colors.text, fontSize: 16, fontWeight: '700', marginBottom: 12 }}>{quiz.q}</Text>
+      <View style={{ gap: 8 }}>
+        {quiz.options.map((opt, i) => {
+          const correct = i === quiz.answer;
+          const show = answered && (correct || i === picked);
+          const bg = show ? (correct ? colors.goodSoft : colors.againSoft) : colors.cardAlt;
+          const fg = show ? (correct ? colors.good : colors.again) : colors.text;
+          return (
+            <Pressable key={i} disabled={answered} onPress={() => setPicked(i)}
+              style={{ backgroundColor: bg, borderRadius: 10, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Text style={{ color: fg, fontWeight: '700', fontSize: 15, flex: 1 }}>{opt}</Text>
+              {show ? <Text>{correct ? '✅' : '❌'}</Text> : null}
+            </Pressable>
+          );
+        })}
+      </View>
+      {answered ? (
+        <Text style={{ marginTop: 10, color: picked === quiz.answer ? colors.good : colors.sub, fontSize: 14 }}>
+          {picked === quiz.answer ? 'Doğru! 🎉' : 'Olmadı. '}{quiz.explain ?? ''}
+        </Text>
+      ) : null}
+    </View>
   );
 }

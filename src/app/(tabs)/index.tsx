@@ -2,56 +2,69 @@ import { router } from 'expo-router';
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { GoalRing } from '@/components/GoalRing';
 import { WordOfDay } from '@/components/WordOfDay';
-import { Card, GradientCard, Screen } from '@/components/ui';
+import { Button, Card, ProgressBar, Screen } from '@/components/ui';
 import { GRAMMAR } from '@/data/grammar';
 import { isDue } from '@/lib/srs';
 import { useApp } from '@/store/AppStore';
 
 export default function HomeScreen() {
-  const { colors, todayCount, dailyGoal, streak, cards, grammarRead } = useApp();
+  const { colors, todayCount, dailyGoal, streak, cards, grammarRead, profileName } = useApp();
   const due = Object.values(cards).filter((c) => isDue(c)).length;
   const hour = new Date().getHours();
   const greet = hour < 6 ? 'İyi geceler' : hour < 12 ? 'Günaydın' : hour < 18 ? 'İyi günler' : 'İyi akşamlar';
+  const name = profileName.trim();
+  const pct = dailyGoal ? Math.min(1, todayCount / dailyGoal) : 0;
   const goalDone = todayCount >= dailyGoal;
 
   return (
     <Screen>
-      <Text style={{ fontSize: 15, color: colors.sub, marginBottom: 2 }}>{greet} 👋</Text>
-      <Text style={{ fontSize: 28, fontWeight: '800', color: colors.text, letterSpacing: -0.5, marginBottom: 16 }}>LumoraEng</Text>
+      {/* Karşılama */}
+      <Text style={{ fontSize: 15, color: colors.sub }}>
+        {greet}{name ? ',' : ' 👋'}
+      </Text>
+      {name ? (
+        <Text style={{ fontSize: 22, fontWeight: '800', color: colors.text, marginTop: 2 }}>Hoş geldin, {name} 👋</Text>
+      ) : (
+        <Text onPress={() => router.push('/settings')} style={{ fontSize: 22, fontWeight: '800', color: colors.text, marginTop: 2 }}>Hoş geldin 👋</Text>
+      )}
 
-      {/* Günlük hedef + devam et */}
-      <GradientCard style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
-        <GoalRing value={dailyGoal ? todayCount / dailyGoal : 0} size={74} stroke={9} color="#fff" track="#ffffff40">
-          <Text style={{ color: '#fff', fontWeight: '900', fontSize: 19 }}>{Math.min(todayCount, dailyGoal)}</Text>
-          <Text style={{ color: '#ffffffcc', fontSize: 11 }}>/{dailyGoal}</Text>
-        </GoalRing>
-        <View style={{ flex: 1 }}>
-          <Text style={{ color: '#fff', fontWeight: '800', fontSize: 17 }}>
-            {goalDone ? 'Bugünlük tamam! 🎉' : 'Bugünkü hedefin'}
+      {/* Slogan */}
+      <View style={{ marginTop: 22, marginBottom: 6 }}>
+        <Text style={{ fontSize: 30, fontWeight: '900', color: colors.text, letterSpacing: -0.8, lineHeight: 36 }}>
+          İngilizce öğrenmenin{'\n'}en basit hali.
+        </Text>
+        <Text style={{ fontSize: 15, color: colors.sub, marginTop: 10, lineHeight: 22 }}>
+          Her gün birkaç kart, kısa konular. Acele yok, istikrar var.
+        </Text>
+      </View>
+
+      {/* Günlük durum – sade şerit */}
+      <Card style={{ marginTop: 18 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+          <Text style={{ color: colors.text, fontWeight: '800', fontSize: 15 }}>
+            {goalDone ? 'Bugünlük tamam 🎉' : 'Bugün'}
           </Text>
-          <Text style={{ color: '#ffffffdd', fontSize: 13, marginTop: 2 }}>
-            🔥 {streak} gün seri{due ? ` · ${due} tekrar bekliyor` : ''}
+          <Text style={{ color: colors.sub, fontWeight: '600', fontSize: 13 }}>
+            🔥 {streak} · {todayCount}/{dailyGoal} kart
           </Text>
         </View>
-      </GradientCard>
-
-      <Card onPress={() => router.push('/cards')} style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.primary, borderColor: colors.primary }}>
-        <Ionicons name="albums" size={24} color="#fff" />
-        <View style={{ flex: 1 }}>
-          <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16 }}>Çalışmaya başla</Text>
-          <Text style={{ color: '#ffffffcc', fontSize: 13, marginTop: 1 }}>Kelime kartlarıyla tekrar yap</Text>
-        </View>
-        <Ionicons name="arrow-forward" size={20} color="#fff" />
+        <ProgressBar value={pct} height={10} />
       </Card>
 
-      <View style={{ marginTop: 12 }}><WordOfDay /></View>
+      <Button
+        label={due ? `Çalışmaya başla · ${due} tekrar` : 'Çalışmaya başla'}
+        icon={<Ionicons name="play" size={18} color="#fff" />}
+        style={{ marginTop: 12 }}
+        onPress={() => router.push('/cards')}
+      />
 
-      <Text style={{ fontSize: 18, fontWeight: '800', color: colors.text, marginTop: 22, marginBottom: 10 }}>Keşfet</Text>
-      <View style={{ gap: 12 }}>
+      <View style={{ marginTop: 14 }}><WordOfDay /></View>
+
+      <Text style={{ fontSize: 15, fontWeight: '800', color: colors.sub, marginTop: 24, marginBottom: 10, letterSpacing: 0.3 }}>KEŞFET</Text>
+      <View style={{ gap: 10 }}>
         <Tile icon="school" color="#8B5CF6" title="Konu Anlatımı" sub={`Dilbilgisi · ${grammarRead.length}/${GRAMMAR.length} okundu`} onPress={() => router.push('/grammar')} colors={colors} />
-        <Tile icon="library" color="#2E9BEA" title="Konulara göre çalış" sub="18 konu başlığı, ders + test" onPress={() => router.push('/topics')} colors={colors} />
+        <Tile icon="library" color="#2E9BEA" title="Konulara göre çalış" sub="18 konu, ders + test" onPress={() => router.push('/topics')} colors={colors} />
         <Tile icon="stats-chart" color="#22B07D" title="İlerleme" sub="Seri, XP, rozetler, istatistik" onPress={() => router.push('/progress')} colors={colors} />
       </View>
     </Screen>
@@ -61,8 +74,8 @@ export default function HomeScreen() {
 function Tile({ icon, color, title, sub, onPress, colors }: { icon: any; color: string; title: string; sub: string; onPress: () => void; colors: any }) {
   return (
     <Card onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-      <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: color + '22', alignItems: 'center', justifyContent: 'center' }}>
-        <Ionicons name={icon} size={24} color={color} />
+      <View style={{ width: 46, height: 46, borderRadius: 13, backgroundColor: color + '22', alignItems: 'center', justifyContent: 'center' }}>
+        <Ionicons name={icon} size={23} color={color} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={{ fontSize: 16, fontWeight: '800', color: colors.text }}>{title}</Text>

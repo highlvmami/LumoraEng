@@ -7,6 +7,8 @@ export type GrammarBlock =
   | { type: 'note'; text: string }
   | { type: 'heading'; text: string };
 
+export type GrammarQuiz = { q: string; options: string[]; answer: number; explain?: string };
+
 export type GrammarLesson = {
   id: string;
   level: Level;
@@ -14,6 +16,7 @@ export type GrammarLesson = {
   title: string;
   summary: string;
   blocks: GrammarBlock[];
+  quiz?: GrammarQuiz;
 };
 
 export const GRAMMAR: GrammarLesson[] = [
