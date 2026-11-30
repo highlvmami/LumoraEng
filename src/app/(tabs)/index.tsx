@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { DailyHeader } from '@/components/DailyHeader';
+import { WordOfDay } from '@/components/WordOfDay';
 import { buildQueue, StudySession } from '@/components/StudySession';
 import { Card, Chip, Screen } from '@/components/ui';
 import { Level, LEVELS, WORDS } from '@/data/words';
@@ -26,8 +27,9 @@ export default function CardsScreen() {
   return (
     <Screen>
       <Text style={{ fontSize: 28, fontWeight: '800', color: colors.text, letterSpacing: -0.5 }}>Kelime Kartları</Text>
-      <View style={{ marginTop: 14 }}>
+      <View style={{ marginTop: 14, gap: 12 }}>
         <DailyHeader />
+        <WordOfDay />
       </View>
       {!placement && Object.keys(cards).length === 0 ? (
         <Card onPress={() => router.push('/placement')} style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.primarySoft, borderColor: colors.primarySoft }}>

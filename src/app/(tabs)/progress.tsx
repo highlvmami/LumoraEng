@@ -1,11 +1,14 @@
 import { router } from 'expo-router';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { GoalRing } from '@/components/GoalRing';
 import { Button, Card, GradientCard, ProgressBar, Screen, Title } from '@/components/ui';
 import { LEVELS, WORDS } from '@/data/words';
 import { isDue, isLearned } from '@/lib/srs';
 import { bestStreak, lastNDays } from '@/lib/streak';
+import { BADGES } from '@/lib/badges';
+import { levelFromXp, rankName } from '@/lib/xp';
 import { dayKey, useApp } from '@/store/AppStore';
 import { LEVEL_COLORS } from '@/theme';
 
@@ -15,6 +18,9 @@ export default function ProgressScreen() {
   const learned = WORDS.filter((w) => isLearned(cards[w.id])).length;
   const due = Object.values(cards).filter((c) => isDue(c)).length;
   const best = bestStreak(app);
+  const lvl = levelFromXp(app.totalXp);
+  const badgeInput = { cards, tests: app.tests, bestStreak: best, totalXp: app.totalXp, activeDays: Object.keys(activity).length };
+  const earnedBadges = BADGES.filter((b) => b.earned(badgeInput));
 
   return (
     <Screen>
@@ -37,6 +43,32 @@ export default function ProgressScreen() {
           </View>
         </View>
       </GradientCard>
+
+      {/* M2: XP ve seviye */}
+      <Card style={{ marginTop: 12 }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+          <View>
+            <Text style={{ color: colors.text, fontWeight: '800', fontSize: 16 }}>Seviye {lvl.level}</Text>
+            <Text style={{ color: colors.sub, fontSize: 13 }}>{rankName(lvl.level)} · {app.totalXp} XP</Text>
+          </View>
+          <Text style={{ color: colors.sub, fontWeight: '700', fontSize: 13 }}>{lvl.intoLevel} / {lvl.levelSpan}</Text>
+        </View>
+        <ProgressBar value={lvl.intoLevel / lvl.levelSpan} height={10} />
+      </Card>
+
+      {/* M3: Rozetler */}
+      <Card onPress={() => router.push('/badges')} style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: colors.text, fontWeight: '800', fontSize: 16 }}>Rozetler</Text>
+          <Text style={{ color: colors.sub, fontSize: 13, marginTop: 2 }}>{earnedBadges.length} / {BADGES.length} kazanıldı</Text>
+        </View>
+        <View style={{ flexDirection: 'row' }}>
+          {(earnedBadges.length ? earnedBadges : BADGES).slice(0, 4).map((b, i) => (
+            <Text key={b.id} style={{ fontSize: 22, marginLeft: i ? -4 : 0, opacity: earnedBadges.length ? 1 : 0.35 }}>{b.emoji}</Text>
+          ))}
+          <Ionicons name="chevron-forward" size={20} color={colors.sub} style={{ alignSelf: 'center', marginLeft: 6 }} />
+        </View>
+      </Card>
 
       {/* Son 5 haftalık ısı haritası (M5'in çekirdeği) */}
       <Card style={{ marginTop: 12 }}>

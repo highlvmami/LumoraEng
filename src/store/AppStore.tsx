@@ -4,6 +4,7 @@ import { useColorScheme } from 'react-native';
 import { Level, LEVELS, WORDS } from '@/data/words';
 import { CardState, review } from '@/lib/srs';
 import { applyFreezes, currentStreak, dayKey, FREEZE_EVERY, MAX_FREEZES } from '@/lib/streak';
+import { XP } from '@/lib/xp';
 import { dark, light, Palette } from '@/theme';
 
 export type ThemePref = 'system' | 'light' | 'dark';
@@ -22,12 +23,15 @@ type Persisted = {
   frozen: string[]; // dondurmayla kurtarılan günler
   freezeAwardedAt: string[]; // hak kazanılan günler (aynı gün iki kez verilmesin)
   placement: Placement | null; // O10: seviye testi sonucu
+  totalXp: number; // M2
+  reminder: { on: boolean; hour: number; minute: number }; // M6
 };
 
 const KEY = 'lumoraeng/state/v1';
 const initial: Persisted = {
   v: 1, cards: {}, theme: 'system', levels: ['A1', 'A2'], tests: [], activity: {},
-  dailyGoal: 20, freezes: 1, frozen: [], freezeAwardedAt: [], placement: null,
+  dailyGoal: 20, freezes: 1, frozen: [], freezeAwardedAt: [], placement: null, totalXp: 0,
+  reminder: { on: false, hour: 20, minute: 0 },
 };
 
 export { dayKey };
@@ -37,14 +41,13 @@ function withActivity(s: Persisted, n: number): Persisted {
   const today = dayKey();
   const next = { ...s, activity: { ...s.activity, [today]: (s.activity[today] ?? 0) + n } };
   const streak = currentStreak(next, today);
-  if (
-    (s.activity[today] ?? 0) < s.dailyGoal &&
-    next.activity[today] >= s.dailyGoal &&
-    streak > 0 && streak % FREEZE_EVERY === 0 &&
-    !s.freezeAwardedAt.includes(today)
-  ) {
-    next.freezes = Math.min(MAX_FREEZES, s.freezes + 1);
-    next.freezeAwardedAt = [...s.freezeAwardedAt, today];
+  const justMetGoal = (s.activity[today] ?? 0) < s.dailyGoal && next.activity[today] >= s.dailyGoal;
+  if (justMetGoal) {
+    next.totalXp = s.totalXp + XP.goal;
+    if (streak > 0 && streak % FREEZE_EVERY === 0 && !s.freezeAwardedAt.includes(today)) {
+      next.freezes = Math.min(MAX_FREEZES, s.freezes + 1);
+      next.freezeAwardedAt = [...s.freezeAwardedAt, today];
+    }
   }
   return next;
 }
@@ -62,6 +65,8 @@ type Ctx = Persisted & {
   setTheme: (t: ThemePref) => void;
   setLevels: (l: Level[]) => void;
   addTest: (r: TestResult) => void;
+  addXp: (n: number) => void;
+  setReminder: (r: { on: boolean; hour: number; minute: number }) => void;
   reset: () => void;
 };
 
@@ -94,8 +99,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [state, ready]);
 
   const answer = useCallback((id: number, knew: boolean) => {
-    setState((s) => withActivity({ ...s, cards: { ...s.cards, [id]: review(s.cards[id], knew) } }, 1));
+    setState((s) => {
+      const prev = s.cards[id];
+      const nextCard = review(prev, knew);
+      let gain = 0;
+      if (knew) gain += XP.know;
+      if (knew && (!prev || prev.reps === 0) && nextCard.reps > 0) gain += XP.newWord; // ilk kez öğrenildi
+      return withActivity({ ...s, cards: { ...s.cards, [id]: nextCard }, totalXp: s.totalXp + gain }, 1);
+    });
   }, []);
+  const addXp = useCallback((n: number) => setState((s) => ({ ...s, totalXp: s.totalXp + n })), []);
 
   const isDark = state.theme === 'dark' || (state.theme === 'system' && scheme === 'dark');
 
@@ -106,6 +119,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       streak: currentStreak(state),
       todayCount: state.activity[dayKey()] ?? 0,
       addActivity: (n) => setState((s) => withActivity(s, n)),
+      addXp,
+      setReminder: (reminder) => setState((s) => ({ ...s, reminder })),
       setDailyGoal: (dailyGoal) => setState((s) => ({ ...s, dailyGoal })),
       setPlacement: (placement, markKnown) =>
         setState((s) => {
@@ -128,7 +143,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       addTest: (r) => setState((s) => ({ ...s, tests: [...s.tests, r] })),
       reset: () => setState((s) => ({ ...initial, theme: s.theme })),
     }),
-    [state, ready, isDark, answer],
+    [state, ready, isDark, answer, addXp],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

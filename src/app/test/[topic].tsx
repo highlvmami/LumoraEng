@@ -7,6 +7,7 @@ import { topicById } from '@/data/topics';
 import { shuffle, Word, WORDS } from '@/data/words';
 import { wordsByTopic } from '@/lib/lessons';
 import { useApp } from '@/store/AppStore';
+import { XP } from '@/lib/xp';
 
 type Q = { word: Word; kind: 'en2tr' | 'tr2en' | 'fill'; prompt: string; hint?: string; options: string[]; correct: string };
 
@@ -45,7 +46,7 @@ function makeQuiz(topic: string): Q[] {
 export default function TestScreen() {
   const { topic } = useLocalSearchParams<{ topic: string }>();
   const t = topicById(topic);
-  const { colors, addTest, answer } = useApp();
+  const { colors, addTest, answer, addXp } = useApp();
   const [seed, setSeed] = useState(0);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const quiz = useMemo(() => makeQuiz(t.id), [t.id, seed]);
@@ -60,7 +61,8 @@ export default function TestScreen() {
   const pick = (opt: string) => {
     if (chosen) return;
     setChosen(opt);
-    if (opt !== q.correct) {
+    if (opt === q.correct) addXp(XP.testCorrect);
+    else {
       setWrong((w) => [...w, q]);
       answer(q.word.id, false); // yanlış bilinen kelime tekrar kuyruğuna girer
     }

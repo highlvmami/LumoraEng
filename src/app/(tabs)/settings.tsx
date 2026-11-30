@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Platform, Switch, Text, View } from 'react-native';
 import { Button, Card, Chip, Muted, Screen, Title } from '@/components/ui';
+import { disableDailyReminder, enableDailyReminder } from '@/lib/notify';
 import { ThemePref, useApp } from '@/store/AppStore';
+
+const HOURS = [9, 12, 18, 20, 21];
 
 const THEMES: { id: ThemePref; label: string }[] = [
   { id: 'system', label: 'Sistem' },
@@ -10,8 +13,29 @@ const THEMES: { id: ThemePref; label: string }[] = [
 ];
 
 export default function SettingsScreen() {
-  const { theme, setTheme, colors, reset, dailyGoal, setDailyGoal } = useApp();
+  const { theme, setTheme, colors, reset, dailyGoal, setDailyGoal, reminder, setReminder } = useApp();
   const [confirm, setConfirm] = useState(false);
+  const [note, setNote] = useState('');
+
+  const toggleReminder = async (on: boolean) => {
+    if (on) {
+      const ok = await enableDailyReminder(reminder.hour, reminder.minute);
+      if (!ok) {
+        setNote(Platform.OS === 'web' ? 'Bildirimler yalnızca telefon uygulamasında çalışır.' : 'Bildirim izni verilmedi.');
+        return;
+      }
+      setNote('');
+      setReminder({ ...reminder, on: true });
+    } else {
+      await disableDailyReminder();
+      setReminder({ ...reminder, on: false });
+    }
+  };
+
+  const changeHour = async (hour: number) => {
+    setReminder({ ...reminder, hour });
+    if (reminder.on) await enableDailyReminder(hour, reminder.minute);
+  };
   return (
     <Screen>
       <Title>Ayarlar</Title>
@@ -32,6 +56,23 @@ export default function SettingsScreen() {
             <Chip key={g} label={`${g} kart`} active={dailyGoal === g} onPress={() => setDailyGoal(g)} />
           ))}
         </View>
+      </Card>
+      <Card style={{ marginTop: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text style={{ fontSize: 17, fontWeight: '800', color: colors.text }}>Günlük hatırlatma</Text>
+          <Switch value={reminder.on} onValueChange={toggleReminder} trackColor={{ true: colors.primary }} />
+        </View>
+        <Muted style={{ marginTop: 2, marginBottom: reminder.on ? 12 : 0 }}>
+          Her gün seni çalışmaya çağıran bir bildirim gönderir.
+        </Muted>
+        {reminder.on ? (
+          <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+            {HOURS.map((h) => (
+              <Chip key={h} label={`${String(h).padStart(2, '0')}:00`} active={reminder.hour === h} onPress={() => changeHour(h)} />
+            ))}
+          </View>
+        ) : null}
+        {note ? <Muted style={{ marginTop: 10, color: colors.again }}>{note}</Muted> : null}
       </Card>
       <Card style={{ marginTop: 12 }}>
         <Text style={{ fontSize: 17, fontWeight: '800', color: colors.text }}>Veriler</Text>
