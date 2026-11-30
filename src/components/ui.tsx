@@ -2,21 +2,36 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Sidebar } from '@/components/Sidebar';
+import { useWide } from '@/lib/useWide';
 import { useApp } from '@/store/AppStore';
 
 export const CONTENT_MAX_WIDTH = 620;
+// Geniş ekranda içerik biraz daha ferah bir kolonda akar.
+export const WIDE_CONTENT_MAX_WIDTH = 760;
 
 export function Screen({ children, scroll = true, style }: { children: React.ReactNode; scroll?: boolean; style?: ViewStyle }) {
   const { colors } = useApp();
   const insets = useSafeAreaInsets();
-  const pad = { paddingTop: insets.top + 12, paddingHorizontal: 18, paddingBottom: 28 };
-  // Geniş ekranlarda (web/masaüstü) içerik ortalanmış tek bir kolonda durur.
-  const column: ViewStyle = { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center' };
-  if (!scroll) return <View style={[{ flex: 1, backgroundColor: colors.bg }, pad, column, style]}>{children}</View>;
-  return (
+  const wide = useWide();
+  const pad = { paddingTop: (wide ? 24 : insets.top + 12), paddingHorizontal: wide ? 32 : 18, paddingBottom: wide ? 40 : 28 };
+  // Dar ekran: tek kolon ortada. Geniş ekran: sol menü + ferah içerik kolonu.
+  const column: ViewStyle = { width: '100%', maxWidth: wide ? WIDE_CONTENT_MAX_WIDTH : CONTENT_MAX_WIDTH, alignSelf: 'center' };
+
+  const body = scroll ? (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={[pad, column, style]} showsVerticalScrollIndicator={false}>
       {children}
     </ScrollView>
+  ) : (
+    <View style={[{ flex: 1, backgroundColor: colors.bg }, pad, column, style]}>{children}</View>
+  );
+
+  if (!wide) return body;
+  return (
+    <View style={{ flex: 1, flexDirection: 'row', backgroundColor: colors.bg }}>
+      <Sidebar />
+      <View style={{ flex: 1 }}>{body}</View>
+    </View>
   );
 }
 

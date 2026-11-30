@@ -64,6 +64,8 @@ export default function HomeScreen() {
       <Text style={{ fontSize: 15, fontWeight: '800', color: colors.sub, marginTop: 24, marginBottom: 10, letterSpacing: 0.3 }}>KEŞFET</Text>
       <View style={{ gap: 10 }}>
         <Tile icon="school" color="#8B5CF6" title="Konu Anlatımı" sub={`Dilbilgisi · ${grammarRead.length}/${GRAMMAR.length} okundu`} onPress={() => router.push('/grammar')} colors={colors} />
+        <Tile icon="create" color="#F59E0B" title="Yazarak alıştırma" sub="Anlamını gördüğün kelimeyi yaz" onPress={() => router.push('/typing')} colors={colors} />
+        <Tile icon="search" color="#EC4899" title="Kelime ara" sub="İngilizce ya da Türkçe ara" onPress={() => router.push('/search')} colors={colors} />
         <Tile icon="library" color="#2E9BEA" title="Konulara göre çalış" sub="18 konu, ders + test" onPress={() => router.push('/topics')} colors={colors} />
         <Tile icon="stats-chart" color="#22B07D" title="İlerleme" sub="Seri, XP, rozetler, istatistik" onPress={() => router.push('/progress')} colors={colors} />
       </View>

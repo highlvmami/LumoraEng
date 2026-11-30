@@ -1,6 +1,7 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Button, Screen } from '@/components/ui';
 import { TappableSentence } from '@/components/TappableSentence';
 import { GrammarBlock, GrammarQuiz, grammarById, grammarByLevel } from '@/data/grammar';
@@ -9,16 +10,13 @@ import { LEVEL_COLORS } from '@/theme';
 
 export default function GrammarDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { colors, markGrammarRead } = useApp();
+  const { colors, markGrammarRead, grammarRead } = useApp();
   const lesson = grammarById(String(id));
-
-  useEffect(() => {
-    if (lesson) markGrammarRead(lesson.id);
-  }, [lesson?.id]);
 
   if (!lesson)
     return <Screen><Text style={{ color: colors.text }}>Ders bulunamadı.</Text></Screen>;
 
+  const done = grammarRead.includes(lesson.id);
   const siblings = grammarByLevel(lesson.level);
   const idx = siblings.findIndex((l) => l.id === lesson.id);
   const next = siblings[idx + 1];
@@ -42,11 +40,27 @@ export default function GrammarDetail() {
         {lesson.quiz ? <QuizCard quiz={lesson.quiz} colors={colors} /> : null}
       </NotebookPage>
 
+      {/* Dersi tamamla */}
+      {done ? (
+        <View style={{ marginTop: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.goodSoft, borderRadius: 16, paddingVertical: 15 }}>
+          <Ionicons name="checkmark-circle" size={20} color={colors.good} />
+          <Text style={{ color: colors.good, fontWeight: '800', fontSize: 16 }}>Bu dersi tamamladın</Text>
+        </View>
+      ) : (
+        <Button
+          label="Dersi tamamla"
+          variant="good"
+          style={{ marginTop: 16 }}
+          icon={<Ionicons name="checkmark-done" size={18} color="#fff" />}
+          onPress={() => markGrammarRead(lesson.id)}
+        />
+      )}
+
       {next ? (
-        <Button label={`Sonraki: ${next.title}`} variant="primary" style={{ marginTop: 16 }}
+        <Button label={`Sonraki: ${next.title}`} variant={done ? 'primary' : 'soft'} style={{ marginTop: 12 }}
           onPress={() => router.replace(`/grammar/${next.id}`)} />
       ) : (
-        <Button label="Konu listesine dön" variant="soft" style={{ marginTop: 16 }} onPress={() => router.back()} />
+        <Button label="Konu listesine dön" variant="soft" style={{ marginTop: 12 }} onPress={() => router.back()} />
       )}
     </Screen>
   );

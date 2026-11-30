@@ -21,6 +21,8 @@ function Root() {
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShadowVisible: false, headerStyle: { backgroundColor: colors.bg }, headerTintColor: colors.text, headerBackTitle: 'Geri' }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="search" options={{ headerShown: false }} />
+        <Stack.Screen name="typing" options={{ headerShown: false }} />
         <Stack.Screen name="topics" options={{ title: 'Dersler' }} />
         <Stack.Screen name="lesson/[topic]" options={{ title: '' }} />
         <Stack.Screen name="grammar/[id]" options={{ title: 'Konu Anlatımı' }} />
