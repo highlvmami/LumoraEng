@@ -77,6 +77,7 @@ type Ctx = Persisted & {
   exportBackup: () => string;
   importBackup: (code: string) => void;
   markGrammarRead: (id: string) => void;
+  toggleGrammarRead: (id: string) => void;
   setProfileName: (name: string) => void;
   reset: () => void;
 };
@@ -162,6 +163,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }),
       markGrammarRead: (id) =>
         setState((s) => (s.grammarRead.includes(id) ? s : { ...s, grammarRead: [...s.grammarRead, id] })),
+      toggleGrammarRead: (id) =>
+        setState((s) =>
+          s.grammarRead.includes(id)
+            ? { ...s, grammarRead: s.grammarRead.filter((g) => g !== id) }
+            : { ...s, grammarRead: [...s.grammarRead, id] },
+        ),
       setProfileName: (profileName) => setState((s) => ({ ...s, profileName })),
       exportBackup: () => encodeBackup(state),
       importBackup: (code) => {

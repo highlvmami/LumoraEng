@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { InstallBanner } from '@/components/InstallBanner';
 import { WordOfDay } from '@/components/WordOfDay';
 import { Button, Card, ProgressBar, Screen } from '@/components/ui';
 import { GRAMMAR } from '@/data/grammar';
@@ -39,8 +40,11 @@ export default function HomeScreen() {
         </Text>
       </View>
 
+      {/* Uygulama olarak indir afişi (yalnızca web, kurulmadıysa) */}
+      <View style={{ marginTop: 18 }}><InstallBanner /></View>
+
       {/* Günlük durum – sade şerit */}
-      <Card style={{ marginTop: 18 }}>
+      <Card style={{ marginTop: 14 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
           <Text style={{ color: colors.text, fontWeight: '800', fontSize: 15 }}>
             {goalDone ? 'Bugünlük tamam 🎉' : 'Bugün'}

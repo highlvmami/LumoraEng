@@ -10,7 +10,7 @@ import { LEVEL_COLORS } from '@/theme';
 
 export default function GrammarDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { colors, markGrammarRead, grammarRead } = useApp();
+  const { colors, markGrammarRead, toggleGrammarRead, grammarRead } = useApp();
   const lesson = grammarById(String(id));
 
   if (!lesson)
@@ -40,11 +40,17 @@ export default function GrammarDetail() {
         {lesson.quiz ? <QuizCard quiz={lesson.quiz} colors={colors} /> : null}
       </NotebookPage>
 
-      {/* Dersi tamamla */}
+      {/* Dersi tamamla / geri al */}
       {done ? (
-        <View style={{ marginTop: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.goodSoft, borderRadius: 16, paddingVertical: 15 }}>
-          <Ionicons name="checkmark-circle" size={20} color={colors.good} />
-          <Text style={{ color: colors.good, fontWeight: '800', fontSize: 16 }}>Bu dersi tamamladın</Text>
+        <View style={{ marginTop: 16, gap: 8 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.goodSoft, borderRadius: 16, paddingVertical: 15 }}>
+            <Ionicons name="checkmark-circle" size={20} color={colors.good} />
+            <Text style={{ color: colors.good, fontWeight: '800', fontSize: 16 }}>Bu dersi tamamladın</Text>
+          </View>
+          <Pressable onPress={() => toggleGrammarRead(lesson.id)} style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 12 }}>
+            <Ionicons name="refresh" size={16} color={colors.sub} />
+            <Text style={{ color: colors.sub, fontWeight: '700', fontSize: 14 }}>Tamamlanmadı olarak işaretle</Text>
+          </Pressable>
         </View>
       ) : (
         <Button
