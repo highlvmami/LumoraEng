@@ -1,0 +1,37 @@
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import React from 'react';
+import { ActivityIndicator, View } from 'react-native';
+import { AppProvider, useApp } from '@/store/AppStore';
+
+function Root() {
+  const { isDark, colors, ready } = useApp();
+  const base = isDark ? DarkTheme : DefaultTheme;
+  if (!ready)
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg }}>
+        <ActivityIndicator color={colors.primary} />
+      </View>
+    );
+  return (
+    <ThemeProvider
+      value={{ ...base, colors: { ...base.colors, background: colors.bg, card: colors.card, text: colors.text, border: colors.border, primary: colors.primary } }}
+    >
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShadowVisible: false, headerStyle: { backgroundColor: colors.bg }, headerTintColor: colors.text, headerBackTitle: 'Geri' }}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="lesson/[topic]" options={{ title: '' }} />
+        <Stack.Screen name="study" options={{ title: 'Çalış' }} />
+        <Stack.Screen name="test/[topic]" options={{ title: 'Konu testi' }} />
+      </Stack>
+    </ThemeProvider>
+  );
+}
+
+export default function Layout() {
+  return (
+    <AppProvider>
+      <Root />
+    </AppProvider>
+  );
+}
