@@ -75,8 +75,9 @@ function Auth({ colors, cloud }: { colors: any; cloud: ReturnType<typeof useClou
         await cloud.signIn(email, pw);
         router.replace('/');
       } else {
-        const { needsConfirm } = await cloud.signUp(email, pw);
-        if (needsConfirm) setMsg({ ok: true, text: 'Hesap oluşturuldu! E-postana bir onay bağlantısı gönderildi; tıklayınca giriş yapabilirsin. (Bağlantı gelmediyse spam kutusuna bak.)' });
+        const { needsConfirm, alreadyRegistered } = await cloud.signUp(email, pw);
+        if (alreadyRegistered) { setMode('in'); setMsg({ ok: false, text: 'Bu e-posta zaten kayıtlı. Aşağıdan şifrenle giriş yap.' }); }
+        else if (needsConfirm) setMsg({ ok: true, text: 'Hesap oluşturuldu! E-postana bir onay bağlantısı gönderildi; tıklayınca giriş yapabilirsin. (Bağlantı gelmediyse spam kutusuna bak.)' });
         else { setMsg({ ok: true, text: 'Hesap oluşturuldu ve giriş yapıldı. 🎉' }); router.replace('/'); }
       }
     } catch (e: any) {

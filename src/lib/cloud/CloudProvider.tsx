@@ -15,7 +15,7 @@ type CloudCtx = {
   syncState: SyncState;
   lastSyncAt: number | null;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string) => Promise<{ needsConfirm: boolean }>;
+  signUp: (email: string, password: string) => Promise<{ needsConfirm: boolean; alreadyRegistered: boolean }>;
   signOut: () => Promise<void>;
   pushNow: () => Promise<void>;
   pullNow: () => Promise<boolean>; // true = veri bulundu ve yüklendi
@@ -89,7 +89,10 @@ export function CloudProvider({ children }: { children: React.ReactNode }) {
     if (!supabase) throw new Error('cloud-off');
     const { data, error } = await supabase.auth.signUp({ email: email.trim(), password });
     if (error) throw error;
-    return { needsConfirm: !data.session };
+    // Supabase, var olan bir e-postayla kayıtta (hesap sızıntısını önlemek için)
+    // sahte bir "başarı" döndürür: user gelir ama identities boş olur.
+    const alreadyRegistered = !!data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0;
+    return { needsConfirm: !data.session && !alreadyRegistered, alreadyRegistered };
   };
 
   const signOut = async () => {
