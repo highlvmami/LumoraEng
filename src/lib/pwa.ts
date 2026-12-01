@@ -35,6 +35,28 @@ export function isIOS() {
   return /iphone|ipad|ipod/i.test(navigator.userAgent) && !(window as any).MSStream;
 }
 
+export function isAndroid() {
+  if (!isWeb() || typeof navigator === 'undefined') return false;
+  return /android/i.test(navigator.userAgent);
+}
+
+// Sitede barındırılan gerçek uygulama dosyası (APK) — İndir tuşu bunu indirir.
+export const APK_URL = '/LumoraEng.apk';
+
+export function downloadApk() {
+  if (typeof document === 'undefined') return;
+  try {
+    const a = document.createElement('a');
+    a.href = APK_URL;
+    a.setAttribute('download', 'LumoraEng.apk');
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  } catch {
+    try { window.location.href = APK_URL; } catch {}
+  }
+}
+
 async function firePrompt(setAvailable: (v: boolean) => void): Promise<'accepted' | 'dismissed' | 'unavailable'> {
   if (!deferred) return 'unavailable';
   try {
