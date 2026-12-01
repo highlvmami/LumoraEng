@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Switch, Text, TextInput, View } from 'react-native';
 import { Button, Card, Muted, Screen } from '@/components/ui';
@@ -72,10 +73,11 @@ function Auth({ colors, cloud }: { colors: any; cloud: ReturnType<typeof useClou
     try {
       if (mode === 'in') {
         await cloud.signIn(email, pw);
+        router.replace('/');
       } else {
         const { needsConfirm } = await cloud.signUp(email, pw);
         if (needsConfirm) setMsg({ ok: true, text: 'Hesap oluşturuldu! E-postana bir onay bağlantısı gönderildi; tıklayınca giriş yapabilirsin. (Bağlantı gelmediyse spam kutusuna bak.)' });
-        else setMsg({ ok: true, text: 'Hesap oluşturuldu ve giriş yapıldı. 🎉' });
+        else { setMsg({ ok: true, text: 'Hesap oluşturuldu ve giriş yapıldı. 🎉' }); router.replace('/'); }
       }
     } catch (e: any) {
       setMsg({ ok: false, text: friendlyAuthError(e, mode) });
