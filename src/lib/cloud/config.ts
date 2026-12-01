@@ -6,7 +6,7 @@
 // Bu iki alan boş kaldığı sürece uygulama tamamen çevrimdışı çalışır ve
 // "Hesap & senkron" ekranı kurulum talimatını gösterir.
 
-export const SUPABASE_URL = 'https://akrepopmdmrshoitrkpv.supabase.co';
+export const SUPABASE_URL = 'https://akrepqpmdmrshojtrkpy.supabase.co';
 export const SUPABASE_ANON_KEY = 'sb_publishable_BXW3X3SBVoUtMyC59VgZkQ_5AcHuoXJ';
 
 export const cloudEnabled = SUPABASE_URL.length > 0 && SUPABASE_ANON_KEY.length > 0;
