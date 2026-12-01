@@ -1,12 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 
 // PWA "uygulama olarak ekle" desteği (yalnızca web).
 let deferred: any = null;
+// Kullanıcı etkinliği henüz yetmediğinde tarayıcı beforeinstallprompt'u geç
+// gönderebilir; kullanıcı butona bu olaydan önce bastıysa olay gelir gelmez
+// kurulumu kendiliğinden açmak için bir bekleyen istek tutarız.
+let pendingAutoPrompt = false;
+const autoListeners = new Set<() => void>();
+
 if (Platform.OS === 'web' && typeof window !== 'undefined') {
   window.addEventListener('beforeinstallprompt', (e: any) => {
     e.preventDefault();
     deferred = e;
+    autoListeners.forEach((fn) => fn());
   });
 }
 
@@ -28,32 +35,51 @@ export function isIOS() {
   return /iphone|ipad|ipod/i.test(navigator.userAgent) && !(window as any).MSStream;
 }
 
+async function firePrompt(setAvailable: (v: boolean) => void): Promise<'accepted' | 'dismissed' | 'unavailable'> {
+  if (!deferred) return 'unavailable';
+  try {
+    deferred.prompt();
+    const res = await deferred.userChoice;
+    deferred = null;
+    setAvailable(false);
+    return res?.outcome === 'accepted' ? 'accepted' : 'dismissed';
+  } catch {
+    return 'dismissed';
+  }
+}
+
 export function useInstall() {
   const [available, setAvailable] = useState(!!deferred);
+  const setAvail = useRef(setAvailable);
+  setAvail.current = setAvailable;
+
   useEffect(() => {
     if (!isWeb()) return;
-    const onPrompt = (e: any) => { e.preventDefault(); deferred = e; setAvailable(true); };
-    const onInstalled = () => { deferred = null; setAvailable(false); };
+    const onPrompt = (e: any) => { e.preventDefault(); deferred = e; setAvail.current(true); };
+    const onInstalled = () => { deferred = null; pendingAutoPrompt = false; setAvail.current(false); };
+    // beforeinstallprompt gelince, kullanıcı daha önce bastıysa otomatik aç
+    const onAuto = () => {
+      setAvail.current(true);
+      if (pendingAutoPrompt) { pendingAutoPrompt = false; firePrompt(setAvail.current); }
+    };
+    autoListeners.add(onAuto);
     window.addEventListener('beforeinstallprompt', onPrompt);
     window.addEventListener('appinstalled', onInstalled);
     return () => {
+      autoListeners.delete(onAuto);
       window.removeEventListener('beforeinstallprompt', onPrompt);
       window.removeEventListener('appinstalled', onInstalled);
     };
   }, []);
 
-  const promptInstall = async (): Promise<'accepted' | 'dismissed' | 'unavailable'> => {
-    if (!deferred) return 'unavailable';
-    deferred.prompt();
-    try {
-      const res = await deferred.userChoice;
-      deferred = null;
-      setAvailable(false);
-      return res?.outcome === 'accepted' ? 'accepted' : 'dismissed';
-    } catch {
-      return 'dismissed';
-    }
+  const promptInstall = () => firePrompt(setAvail.current);
+
+  // Butona basınca: hazırsa hemen aç; değilse hazır olunca otomatik açılması için işaretle.
+  const requestInstall = async (): Promise<'accepted' | 'dismissed' | 'unavailable' | 'pending'> => {
+    if (deferred) return firePrompt(setAvail.current);
+    pendingAutoPrompt = true;
+    return 'pending';
   };
 
-  return { available, promptInstall };
+  return { available, promptInstall, requestInstall };
 }
