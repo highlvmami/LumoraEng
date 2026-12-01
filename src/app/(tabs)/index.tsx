@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import React from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { InstallBanner } from '@/components/InstallBanner';
@@ -7,10 +7,22 @@ import { WordOfDay } from '@/components/WordOfDay';
 import { Button, Card, ProgressBar, Screen } from '@/components/ui';
 import { GRAMMAR } from '@/data/grammar';
 import { isDue } from '@/lib/srs';
+import { useExitGuard } from '@/lib/useExitGuard';
 import { useApp } from '@/store/AppStore';
 
 export default function HomeScreen() {
   const { colors, todayCount, dailyGoal, streak, cards, grammarRead, profileName } = useApp();
+
+  // Geri tuşuyla kazara çıkışı engelle (çift bas)
+  const [exitHint, setExitHint] = useState(false);
+  const hintTimer = useRef<any>(null);
+  const onBlock = useCallback(() => {
+    setExitHint(true);
+    clearTimeout(hintTimer.current);
+    hintTimer.current = setTimeout(() => setExitHint(false), 2000);
+  }, []);
+  useExitGuard(onBlock);
+
   const due = Object.values(cards).filter((c) => isDue(c)).length;
   const hour = new Date().getHours();
   const greet = hour < 6 ? 'İyi geceler' : hour < 12 ? 'Günaydın' : hour < 18 ? 'İyi günler' : 'İyi akşamlar';
@@ -73,6 +85,17 @@ export default function HomeScreen() {
         <Tile icon="library" color="#2E9BEA" title="Konulara göre çalış" sub="18 konu, ders + test" onPress={() => router.push('/topics')} colors={colors} />
         <Tile icon="stats-chart" color="#22B07D" title="İlerleme" sub="Seri, XP, rozetler, istatistik" onPress={() => router.push('/progress')} colors={colors} />
       </View>
+
+      {exitHint ? (
+        <View
+          style={{ position: 'fixed' as any, left: 0, right: 0, bottom: 90, alignItems: 'center', zIndex: 50 } as any}
+          pointerEvents="none"
+        >
+          <View style={{ backgroundColor: colors.text, borderRadius: 999, paddingVertical: 10, paddingHorizontal: 18 }}>
+            <Text style={{ color: colors.bg, fontWeight: '700', fontSize: 13 }}>Çıkmak için tekrar geri'ye bas</Text>
+          </View>
+        </View>
+      ) : null}
     </Screen>
   );
 }
