@@ -5,7 +5,9 @@ export type GrammarBlock =
   | { type: 'structure'; text: string }
   | { type: 'examples'; items: { en: string; tr: string }[] }
   | { type: 'note'; text: string }
-  | { type: 'heading'; text: string };
+  | { type: 'heading'; text: string }
+  // Sık yapılan hatalar: her biri alt alta, yanlış → doğru
+  | { type: 'mistakes'; items: { wrong: string; right: string; note?: string }[] };
 
 export type GrammarQuiz = { q: string; options: string[]; answer: number; explain?: string };
 
@@ -54,6 +56,11 @@ export const GRAMMAR: GrammarLesson[] = [
         { en: 'Are you ready?', tr: 'Hazır mısın?' },
       ] },
       { type: 'note', text: 'Kısaltmalar günlük dilde çok yaygın: I am → I\'m, is not → isn\'t, are not → aren\'t.' },
+      { type: 'mistakes', items: [
+        { wrong: 'I am student.', right: 'I am a student.', note: 'tekil meslek/isimde a/an gerekir.' },
+        { wrong: 'She are happy.', right: 'She is happy.', note: 'he/she/it → is.' },
+        { wrong: 'You is late.', right: 'You are late.', note: 'you → are.' },
+      ] },
     ],
   },
   {
@@ -70,6 +77,11 @@ export const GRAMMAR: GrammarLesson[] = [
         { en: 'I have a dog. The dog is big.', tr: 'Bir köpeğim var. (O) köpek büyük.' },
       ] },
       { type: 'note', text: 'Ses önemlidir, harf değil: "an hour" (saat) — h okunmaz; "a university" — "yu" sesiyle başlar.' },
+      { type: 'mistakes', items: [
+        { wrong: 'a apple', right: 'an apple', note: 'sesli harf sesi → an.' },
+        { wrong: 'an university', right: 'a university', note: '"yu" sesi → a.' },
+        { wrong: 'I have the car. (ilk kez)', right: 'I have a car.', note: 'ilk kez bahsediyorsan a/an.' },
+      ] },
     ],
   },
   {
@@ -97,6 +109,11 @@ export const GRAMMAR: GrammarLesson[] = [
         { en: 'person → people · mouse → mice', tr: 'kişi → insanlar · fare → fareler' },
       ] },
       { type: 'note', text: 'Bazı isimler hiç değişmez: one fish → two fish, one sheep → two sheep.' },
+      { type: 'mistakes', items: [
+        { wrong: 'two childs', right: 'two children', note: 'düzensiz çoğul.' },
+        { wrong: 'three citys', right: 'three cities', note: 'ünsüz + y → -ies.' },
+        { wrong: 'five mans', right: 'five men', note: 'man → men.' },
+      ] },
     ],
   },
   {
@@ -154,7 +171,12 @@ export const GRAMMAR: GrammarLesson[] = [
         { en: 'He watches TV in the evening.', tr: 'O akşamları televizyon izler.' },
         { en: 'My brother has two dogs.', tr: 'Kardeşimin iki köpeği var.' },
       ] },
-      { type: 'note', text: 'En sık hata: 3. tekil kişide -s’i unutmak. He play ❌ → He plays ✅. Ve -s yalnızca he/she/it içindir: I plays ❌ → I play ✅.' },
+      { type: 'mistakes', items: [
+        { wrong: 'He play football.', right: 'He plays football.', note: '3. tekil kişide -s unutuldu.' },
+        { wrong: 'I plays tennis.', right: 'I play tennis.', note: '-s yalnızca he/she/it için.' },
+        { wrong: 'She have a car.', right: 'She has a car.', note: 'have → has.' },
+        { wrong: 'She studys English.', right: 'She studies English.', note: 'ünsüz + y → -ies.' },
+      ] },
     ],
   },
   {
@@ -170,6 +192,11 @@ export const GRAMMAR: GrammarLesson[] = [
         { en: 'Does she live here?', tr: 'O burada mı yaşıyor?' },
       ] },
       { type: 'note', text: 'does/doesn\'t kullanınca fiildeki -s kalkar: He doesn\'t plays ❌ → He doesn\'t play ✅.' },
+      { type: 'mistakes', items: [
+        { wrong: "He doesn't plays.", right: "He doesn't play.", note: 'does varken -s kalkar.' },
+        { wrong: 'Do she like it?', right: 'Does she like it?', note: 'he/she/it → Does.' },
+        { wrong: "She don't know.", right: "She doesn't know.", note: 'he/she/it → doesn’t.' },
+      ] },
     ],
   },
   {
@@ -211,7 +238,11 @@ export const GRAMMAR: GrammarLesson[] = [
         { en: "He can't drive.", tr: 'O araba süremez.' },
         { en: 'Can you help me?', tr: 'Bana yardım edebilir misin?' },
       ] },
-      { type: 'note', text: 'can\'tan sonra fiil yalın kalır, -s almaz: She can sings ❌ → She can sing ✅.' },
+      { type: 'mistakes', items: [
+        { wrong: 'She can sings.', right: 'She can sing.', note: "can'dan sonra yalın fiil." },
+        { wrong: 'He cans swim.', right: 'He can swim.', note: 'can özneye göre değişmez (cans ❌).' },
+        { wrong: 'Can you to help?', right: 'Can you help?', note: 'can + to yok.' },
+      ] },
     ],
   },
   {
@@ -271,8 +302,12 @@ export const GRAMMAR: GrammarLesson[] = [
         { en: 'kısa sesli + tek sessiz → sessiz çiftlenir: run → running, sit → sitting, swim → swimming', tr: 'koşmak, oturmak, yüzmek' },
         { en: '-ie → -ying: lie → lying, die → dying', tr: 'uzanmak/yalan söylemek, ölmek' },
       ] },
-      { type: 'note', text: 'now, at the moment, right now, today ile sık kullanılır. “to be” fiilini unutma: I reading ❌ → I am reading ✅.' },
-      { type: 'note', text: 'Bazı fiiller genelde -ing almaz (durum/his fiilleri): like, know, want, need, understand, love. “I am knowing” ❌ → “I know” ✅.' },
+      { type: 'note', text: 'now, at the moment, right now, today ile sık kullanılır.' },
+      { type: 'mistakes', items: [
+        { wrong: 'I reading a book.', right: 'I am reading a book.', note: '“to be” (am/is/are) unutuldu.' },
+        { wrong: 'She is cook now.', right: 'She is cooking now.', note: 'fiile -ing gerekir.' },
+        { wrong: 'I am knowing the answer.', right: 'I know the answer.', note: 'know durum fiili, -ing almaz.' },
+      ] },
     ],
   },
 
@@ -311,7 +346,11 @@ export const GRAMMAR: GrammarLesson[] = [
         { en: 'sesli + y → sadece +ed: play → played, enjoy → enjoyed', tr: 'oynamak, keyif almak' },
         { en: 'kısa sesli + tek sessiz → sessiz çiftlenir: stop → stopped, plan → planned', tr: 'durmak, planlamak' },
       ] },
-      { type: 'note', text: 'Olumsuz ve soruda -ed kalkar, çünkü geçmişi “did” taşır: I didn’t worked ❌ → I didn’t work ✅. Did you watch…? (watched değil).' },
+      { type: 'mistakes', items: [
+        { wrong: "I didn't worked.", right: "I didn't work.", note: 'did varken -ed kalkar.' },
+        { wrong: 'Did you watched it?', right: 'Did you watch it?', note: 'soruda yalın fiil.' },
+        { wrong: 'She studyed hard.', right: 'She studied hard.', note: 'ünsüz + y → -ied.' },
+      ] },
     ],
   },
   {
@@ -346,7 +385,11 @@ export const GRAMMAR: GrammarLesson[] = [
         { en: 'He works in a bank. (her gün)', tr: 'O bir bankada çalışır.' },
         { en: 'He is working from home today. (bugün)', tr: 'Bugün evden çalışıyor.' },
       ] },
-      { type: 'note', text: 'like, know, want, love gibi "durum" fiilleri genelde -ing almaz: I am knowing ❌ → I know ✅.' },
+      { type: 'mistakes', items: [
+        { wrong: 'I am knowing the answer.', right: 'I know the answer.', note: 'know durum fiili.' },
+        { wrong: 'Listen! He sings now.', right: 'Listen! He is singing now.', note: 'şu an → continuous.' },
+        { wrong: 'Every day I am going to work.', right: 'Every day I go to work.', note: 'alışkanlık → simple.' },
+      ] },
     ],
   },
   {
@@ -361,7 +404,11 @@ export const GRAMMAR: GrammarLesson[] = [
         { en: 'How many books?', tr: 'Kaç kitap?' },
         { en: 'How much water?', tr: 'Ne kadar su?' },
       ] },
-      { type: 'note', text: 'water, money, time, information sayılamaz (çoğul olmaz): informations ❌ → information ✅.' },
+      { type: 'mistakes', items: [
+        { wrong: 'How much books?', right: 'How many books?', note: 'books sayılabilir → many.' },
+        { wrong: 'How many water?', right: 'How much water?', note: 'water sayılamaz → much.' },
+        { wrong: 'informations / advices', right: 'information / advice', note: 'bunlar çoğul olmaz.' },
+      ] },
     ],
   },
   {
@@ -388,6 +435,11 @@ export const GRAMMAR: GrammarLesson[] = [
         { en: 'good → better', tr: 'iyi → daha iyi' },
         { en: 'bad → worse', tr: 'kötü → daha kötü' },
         { en: 'far → further / farther', tr: 'uzak → daha uzak' },
+      ] },
+      { type: 'mistakes', items: [
+        { wrong: 'more tall than', right: 'taller than', note: 'kısa sıfat → -er, more değil.' },
+        { wrong: 'more good', right: 'better', note: 'good düzensiz.' },
+        { wrong: 'bigger that me', right: 'bigger than me', note: 'karşılaştırmada "than".' },
       ] },
     ],
   },
@@ -465,6 +517,11 @@ export const GRAMMAR: GrammarLesson[] = [
         { en: "We haven't eaten yet.", tr: 'Henüz yemedik.' },
       ] },
       { type: 'note', text: 'already, yet, ever, never, just ile sık kullanılır. Belirli bir geçmiş zaman (yesterday) verilirse Past Simple kullanılır.' },
+      { type: 'mistakes', items: [
+        { wrong: 'I have finish.', right: 'I have finished.', note: 'have + V3 (3. hal).' },
+        { wrong: 'She has went.', right: 'She has gone.', note: 'go → gone (V3), went değil.' },
+        { wrong: 'I have seen him yesterday.', right: 'I saw him yesterday.', note: 'belirli zaman → Past Simple.' },
+      ] },
     ],
   },
 
@@ -520,7 +577,10 @@ export const GRAMMAR: GrammarLesson[] = [
         { en: 'If it rains, I will stay home.', tr: 'Yağmur yağarsa evde kalırım.' },
         { en: 'If you study, you will pass.', tr: 'Çalışırsan geçersin.' },
       ] },
-      { type: 'note', text: 'If\'li kısımda "will" kullanılmaz: If it will rain ❌ → If it rains ✅.' },
+      { type: 'mistakes', items: [
+        { wrong: 'If it will rain, I will stay.', right: 'If it rains, I will stay.', note: "if kısmında will yok." },
+        { wrong: 'If you will study, you pass.', right: 'If you study, you will pass.', note: 'will ana cümlede.' },
+      ] },
     ],
   },
   {
@@ -533,7 +593,10 @@ export const GRAMMAR: GrammarLesson[] = [
         { en: 'If I had money, I would travel.', tr: 'Param olsa seyahat ederdim.' },
         { en: 'If I were you, I would apologize.', tr: 'Senin yerinde olsam özür dilerdim.' },
       ] },
-      { type: 'note', text: 'Hayali cümlelerde tüm özneler için "were" tercih edilir: If I were rich… (If I was yerine).' },
+      { type: 'mistakes', items: [
+        { wrong: 'If I would have money…', right: 'If I had money…', note: 'if kısmında would yok.' },
+        { wrong: 'If I was you…', right: 'If I were you…', note: 'hayali → were.' },
+      ] },
     ],
   },
   {
@@ -548,6 +611,11 @@ export const GRAMMAR: GrammarLesson[] = [
         { en: 'I have to work tomorrow.', tr: 'Yarın çalışmak zorundayım.' },
       ] },
       { type: 'note', text: '"mustn\'t" = yasak (yapma!), "don\'t have to" = gerek yok (serbest). Karıştırma!' },
+      { type: 'mistakes', items: [
+        { wrong: 'You should to rest.', right: 'You should rest.', note: 'should + yalın fiil (to yok).' },
+        { wrong: "You mustn't come. (gerek yok demek isterken)", right: "You don't have to come.", note: "mustn't = yasak, don't have to = gerek yok." },
+        { wrong: 'He must to go.', right: 'He must go.', note: 'must + yalın fiil.' },
+      ] },
     ],
   },
   {
@@ -588,6 +656,10 @@ export const GRAMMAR: GrammarLesson[] = [
         { en: 'The book which I read was great.', tr: 'Okuduğum kitap harikaydı.' },
         { en: 'This is the house where I grew up.', tr: 'Burası büyüdüğüm ev.' },
       ] },
+      { type: 'mistakes', items: [
+        { wrong: 'The man which called…', right: 'The man who called…', note: 'insan → who.' },
+        { wrong: 'The book who I read…', right: 'The book which/that I read…', note: 'nesne → which/that.' },
+      ] },
     ],
   },
   {
@@ -602,6 +674,11 @@ export const GRAMMAR: GrammarLesson[] = [
         { en: 'She decided to leave.', tr: 'Gitmeye karar verdi.' },
       ] },
       { type: 'note', text: 'Edatlardan sonra her zaman -ing gelir: good at swimming, interested in learning.' },
+      { type: 'mistakes', items: [
+        { wrong: 'I enjoy to read.', right: 'I enjoy reading.', note: 'enjoy + -ing.' },
+        { wrong: 'I want learning English.', right: 'I want to learn English.', note: 'want + to + fiil.' },
+        { wrong: 'good at swim', right: 'good at swimming', note: 'edat + -ing.' },
+      ] },
     ],
   },
 
@@ -672,6 +749,10 @@ export const GRAMMAR: GrammarLesson[] = [
         { en: 'I wish I had studied more.', tr: 'Keşke daha çok çalışsaydım.' },
         { en: 'I wish you would listen.', tr: 'Keşke dinlesen. (sitem)' },
       ] },
+      { type: 'mistakes', items: [
+        { wrong: 'I wish I am taller.', right: 'I wish I were taller.', note: 'wish + past (were).' },
+        { wrong: 'I wish I studied more. (geçmiş pişmanlık)', right: 'I wish I had studied more.', note: 'geçmiş için wish + had + V3.' },
+      ] },
     ],
   },
   {
@@ -697,7 +778,11 @@ export const GRAMMAR: GrammarLesson[] = [
         { en: 'Despite the rain, we walked.', tr: 'Yağmura rağmen yürüdük.' },
         { en: 'It was hard. However, I finished.', tr: 'Zordu. Yine de bitirdim.' },
       ] },
-      { type: 'note', text: 'although + özne+fiil; despite/in spite of + isim ya da -ing. Despite it was cold ❌ → Although it was cold ✅.' },
+      { type: 'mistakes', items: [
+        { wrong: 'Despite it was cold…', right: 'Although it was cold…', note: 'despite + cümle olmaz; although + cümle.' },
+        { wrong: 'Although the rain…', right: 'Despite the rain…', note: 'isim → despite/in spite of.' },
+        { wrong: 'Although it was hard, however I finished.', right: 'Although it was hard, I finished.', note: 'although ve however aynı cümlede birlikte kullanılmaz.' },
+      ] },
     ],
   },
 ];

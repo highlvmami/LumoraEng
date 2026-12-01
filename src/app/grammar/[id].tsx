@@ -108,6 +108,27 @@ function Block({ b, colors }: { b: GrammarBlock; colors: any }) {
         <Text style={{ color: colors.paperText + 'CC', fontSize: 14, lineHeight: 22, flex: 1 }}>{b.text}</Text>
       </View>
     );
+  if (b.type === 'mistakes')
+    return (
+      <View style={{ backgroundColor: colors.again + '12', borderRadius: 12, padding: 14, borderLeftWidth: 4, borderLeftColor: colors.again }}>
+        <Text style={{ color: colors.again, fontWeight: '800', fontSize: 12, marginBottom: 10 }}>⚠️ SIK YAPILAN HATALAR</Text>
+        <View style={{ gap: 12 }}>
+          {b.items.map((it, i) => (
+            <View key={i} style={{ gap: 2 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6 }}>
+                <Text style={{ fontSize: 13 }}>❌</Text>
+                <Text style={{ color: colors.again, fontSize: 14.5, fontWeight: '600', textDecorationLine: 'line-through', flex: 1 }}>{it.wrong}</Text>
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6 }}>
+                <Text style={{ fontSize: 13 }}>✅</Text>
+                <Text style={{ color: colors.good, fontSize: 14.5, fontWeight: '700', flex: 1 }}>{it.right}</Text>
+              </View>
+              {it.note ? <Text style={{ color: colors.paperText + 'AA', fontSize: 12.5, marginLeft: 20 }}>{it.note}</Text> : null}
+            </View>
+          ))}
+        </View>
+      </View>
+    );
   // examples — dokunulabilir
   return (
     <View style={{ gap: 14 }}>
