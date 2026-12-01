@@ -7,7 +7,7 @@ import { Button, Card, GradientCard, ProgressBar, Screen, Title } from '@/compon
 import { LEVELS } from '@/data/words';
 import { GRAMMAR, GRAMMAR_LEVELS, grammarByLevel } from '@/data/grammar';
 import { isDue, isLearned } from '@/lib/srs';
-import { bestStreak, lastNDays } from '@/lib/streak';
+import { bestStreak } from '@/lib/streak';
 import { BADGES } from '@/lib/badges';
 import { levelFromXp, rankName } from '@/lib/xp';
 import { dayKey, useApp } from '@/store/AppStore';
@@ -113,9 +113,8 @@ export default function ProgressScreen() {
         </View>
       </Card>
 
-      {/* Son 5 haftalık ısı haritası (M5'in çekirdeği) */}
+      {/* Aylık çalışma takvimi (M5) */}
       <Card style={{ marginTop: 12 }}>
-        <Text style={{ fontWeight: '800', color: colors.text, marginBottom: 12 }}>Son 5 hafta</Text>
         <Heatmap activity={activity} frozen={frozen} goal={dailyGoal} />
       </Card>
 
@@ -162,27 +161,78 @@ export default function ProgressScreen() {
   );
 }
 
+const TR_MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const TR_WEEKDAYS = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+
+// Klasik takvim görünümlü aylık çalışma haritası.
 function Heatmap({ activity, frozen, goal }: { activity: Record<string, number>; frozen: string[]; goal: number }) {
   const { colors } = useApp();
-  const days = lastNDays(35);
   const today = dayKey();
-  const cell = (count: number, isFrozen: boolean, isToday: boolean) => {
-    let bg = colors.cardAlt;
-    if (isFrozen) bg = colors.primarySoft;
-    else if (count >= goal) bg = colors.good;
-    else if (count >= goal / 2) bg = colors.good + '99';
-    else if (count > 0) bg = colors.good + '44';
-    return { backgroundColor: bg, borderWidth: isToday ? 2 : 0, borderColor: colors.primary };
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth(); // 0-11
+
+  const first = new Date(year, month, 1);
+  const lead = (first.getDay() + 6) % 7; // Pazartesi = 0
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const rows = Math.ceil((lead + daysInMonth) / 7);
+  const cellCount = rows * 7;
+
+  const heatBg = (count: number, isFrozen: boolean) => {
+    if (isFrozen) return colors.primarySoft;
+    if (count >= goal) return colors.good;
+    if (count >= goal / 2) return colors.good + '99';
+    if (count > 0) return colors.good + '44';
+    return colors.cardAlt;
   };
+
   return (
-    <View style={{ flexDirection: 'row', gap: 6 }}>
-      {Array.from({ length: 5 }, (_, w) => (
-        <View key={w} style={{ gap: 6, flex: 1 }}>
-          {days.slice(w * 7, w * 7 + 7).map((d) => (
-            <View key={d} style={[{ aspectRatio: 1, borderRadius: 6 }, cell(activity[d] ?? 0, frozen.includes(d), d === today)]} />
-          ))}
-        </View>
-      ))}
+    <View>
+      <Text style={{ fontWeight: '800', color: colors.text, fontSize: 15, textAlign: 'center', marginBottom: 10 }}>
+        {TR_MONTHS[month]} {year}
+      </Text>
+      <View style={{ flexDirection: 'row', marginBottom: 4 }}>
+        {TR_WEEKDAYS.map((w) => (
+          <Text key={w} style={{ flex: 1, textAlign: 'center', color: colors.sub, fontSize: 11, fontWeight: '700' }}>{w}</Text>
+        ))}
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+        {Array.from({ length: cellCount }, (_, i) => {
+          const dt = new Date(year, month, 1 - lead + i);
+          const key = dayKey(dt);
+          const inMonth = dt.getMonth() === month;
+          const count = activity[key] ?? 0;
+          const isFrozen = inMonth && frozen.includes(key);
+          const isToday = key === today;
+          const active = inMonth && (count > 0 || isFrozen);
+          return (
+            <View key={i} style={{ width: `${100 / 7}%`, padding: 2.5 }}>
+              <View
+                style={{
+                  aspectRatio: 1,
+                  borderRadius: 8,
+                  backgroundColor: inMonth ? heatBg(count, isFrozen) : 'transparent',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderWidth: isToday ? 2 : 0,
+                  borderColor: colors.primary,
+                  opacity: inMonth ? 1 : 0.3,
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 12.5,
+                    fontWeight: isToday ? '900' : '600',
+                    color: active && count >= goal / 2 ? '#fff' : colors.text,
+                  }}
+                >
+                  {dt.getDate()}
+                </Text>
+              </View>
+            </View>
+          );
+        })}
+      </View>
     </View>
   );
 }
