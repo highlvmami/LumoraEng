@@ -33,6 +33,24 @@ function Setup({ colors }: { colors: any }) {
   );
 }
 
+function friendlyAuthError(e: any, mode: 'in' | 'up'): string {
+  const raw = (e?.message || '').toString();
+  const m = raw.toLowerCase();
+  if (m.includes('failed to fetch') || m.includes('network') || m.includes('load failed') || m.includes('fetch'))
+    return 'Supabase’e ulaşılamadı. Büyük olasılıkla proje duraklatılmış (ücretsiz projeler bir süre sonra durur) ya da internet yok. Supabase panelinde projeyi “Restore/Resume” edip tekrar dene.';
+  if (m.includes('already registered') || m.includes('already exists'))
+    return 'Bu e-posta zaten kayıtlı. Alttaki “Zaten hesabın var mı? Giriş yap”a geç.';
+  if (m.includes('signups') && m.includes('disabled'))
+    return 'Supabase’de e-posta kaydı kapalı. Panelde Authentication → Providers → Email’i aç.';
+  if (m.includes('invalid login credentials'))
+    return 'E-posta ya da şifre yanlış.';
+  if (m.includes('email not confirmed'))
+    return 'E-posta henüz onaylanmadı. Gelen bağlantıya tıkla ya da Supabase’de “Confirm email”i kapat.';
+  if (m.includes('api key') || m.includes('apikey'))
+    return 'API anahtarı geçersiz görünüyor. config.ts’teki URL ve anahtarı kontrol et.';
+  return raw ? `Hata: ${raw}` : (mode === 'up' ? 'Hesap oluşturulamadı.' : 'Giriş yapılamadı.');
+}
+
 function Auth({ colors, cloud }: { colors: any; cloud: ReturnType<typeof useCloud> }) {
   const [mode, setMode] = useState<'in' | 'up'>('in');
   const [email, setEmail] = useState('');
@@ -56,10 +74,11 @@ function Auth({ colors, cloud }: { colors: any; cloud: ReturnType<typeof useClou
         await cloud.signIn(email, pw);
       } else {
         const { needsConfirm } = await cloud.signUp(email, pw);
-        if (needsConfirm) setMsg({ ok: true, text: 'Hesap oluşturuldu. E-postana gelen bağlantıyı onayla, sonra giriş yap.' });
+        if (needsConfirm) setMsg({ ok: true, text: 'Hesap oluşturuldu! E-postana bir onay bağlantısı gönderildi; tıklayınca giriş yapabilirsin. (Bağlantı gelmediyse spam kutusuna bak.)' });
+        else setMsg({ ok: true, text: 'Hesap oluşturuldu ve giriş yapıldı. 🎉' });
       }
     } catch (e: any) {
-      setMsg({ ok: false, text: e?.message ? `Hata: ${e.message}` : 'Bir şeyler ters gitti.' });
+      setMsg({ ok: false, text: friendlyAuthError(e, mode) });
     } finally {
       setBusy(false);
     }
