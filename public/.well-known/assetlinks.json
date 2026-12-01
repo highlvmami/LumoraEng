@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.vercel.lumoraeng.twa",
+    "sha256_cert_fingerprints": ["42:1C:E3:08:0D:C8:1D:FF:78:1D:C5:06:E3:94:BA:76:83:3F:49:6B:B6:C7:38:79:5A:78:1E:78:1C:F2:4F:D6"]
+  }
+}]

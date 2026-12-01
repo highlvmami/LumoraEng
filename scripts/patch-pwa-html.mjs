@@ -4,6 +4,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+// Güvenlik: /.well-known/assetlinks.json (TWA doğrulaması) dist'te yoksa public'ten kopyala.
+try {
+  const dst = path.join(process.cwd(), 'dist', '.well-known', 'assetlinks.json');
+  const src = path.join(process.cwd(), 'public', '.well-known', 'assetlinks.json');
+  if (!fs.existsSync(dst) && fs.existsSync(src)) {
+    fs.mkdirSync(path.dirname(dst), { recursive: true });
+    fs.copyFileSync(src, dst);
+    console.log('[patch-pwa] assetlinks.json dist’e kopyalandı');
+  }
+} catch (e) {
+  console.error('[patch-pwa] assetlinks kopyalanamadı:', e?.message);
+}
+
 const file = path.join(process.cwd(), 'dist', 'index.html');
 if (!fs.existsSync(file)) {
   console.error('[patch-pwa] dist/index.html yok, atlanıyor');
